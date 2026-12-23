@@ -1,5 +1,93 @@
 [
   {
+    "videoId": "DPUHv6F1PqU",
+    "title": "[GHW Beginners Week] Opening Ceremony",
+    "channel": "Major League Hacking",
+    "publishedAt": "2026-12-23T13:37:41+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/DPUHv6F1PqU/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=DPUHv6F1PqU",
+    "summary": "About. Spend a week hacking with the MLH community at GHW Beginners Week!",
+    "category": "Hackathons",
+    "addedAt": "2026-12-23T16:37:11.300Z"
+  },
+  {
+    "videoId": "jp0UyvRBFKM",
+    "title": "Astra + Meta Muse 2.0 = INSANE AI Content System",
+    "channel": "Tech With Tim",
+    "publishedAt": "2026-12-23T13:00:35+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/jp0UyvRBFKM/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=jp0UyvRBFKM",
+    "summary": "In this video I show you how to build an AI content team that runs on your own computer, with no server and no chat bots.",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T16:37:11.300Z"
+  },
+  {
+    "videoId": "omQbe1GLVP8",
+    "title": "Stop Pasting Every Error Into AI",
+    "channel": "Tech With Tim",
+    "publishedAt": "2026-12-23T12:00:32+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/omQbe1GLVP8/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=omQbe1GLVP8",
+    "summary": "Stop pasting every error straight into AI. It feels faster, but it completely skips the single most important skill you can build: debugging.",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T16:37:11.300Z"
+  },
+  {
+    "videoId": "4I3xRJ5xwtA",
+    "title": "It finally happened...",
+    "channel": "Theo - t3.gg",
+    "publishedAt": "2026-12-21T18:43:19+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/4I3xRJ5xwtA/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=4I3xRJ5xwtA",
+    "summary": "Dario may have said 90% of code would be written by agents two years ago, but it finally happened, so lets talk about it.",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T16:37:11.300Z"
+  },
+  {
+    "videoId": "4GA-tLFucPY",
+    "title": "Add Cursor Glow on Cards? (CSS Tutorial)",
+    "channel": "Code with Ania Kubów",
+    "publishedAt": "2026-12-21T16:01:25+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/4GA-tLFucPY/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=4GA-tLFucPY",
+    "summary": "Add Cursor Glow on Cards? (CSS Tutorial).",
+    "category": "Project Builds",
+    "addedAt": "2026-12-23T16:37:11.300Z"
+  },
+  {
+    "videoId": "helapNnGz90",
+    "title": "Pi Brain",
+    "channel": "Tina Huang",
+    "publishedAt": "2026-12-21T16:00:20+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/helapNnGz90/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=helapNnGz90",
+    "summary": "Pi Brain.",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T16:37:11.300Z"
+  },
+  {
+    "videoId": "mnYWmnK8_Q8",
+    "title": "Google can see your photos.....",
+    "channel": "NetworkChuck",
+    "publishedAt": "2026-12-21T16:00:18+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/mnYWmnK8_Q8/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=mnYWmnK8_Q8",
+    "summary": "Google can see your photos.....",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T16:37:11.300Z"
+  },
+  {
+    "videoId": "KA5PucUmY_s",
+    "title": "Meet G-CAD: The Arduino Smart Door Built in Under 24 Hours!",
+    "channel": "Major League Hacking",
+    "publishedAt": "2026-12-21T14:00:22+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/KA5PucUmY_s/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=KA5PucUmY_s",
+    "summary": "What does it take to build a working smart lock in a single hackathon?",
+    "category": "Hackathons",
+    "addedAt": "2026-12-23T16:37:11.300Z"
+  },
+  {
     "videoId": "42oRA9ubKZs",
     "title": "hacking + Christmas",
     "channel": "NetworkChuck",

@@ -6,6 +6,40 @@ New videos are deduplicated by YouTube video ID and capped at **8 per day**. Ent
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2026-12-24
+
+- **[\[GHW Beginners Week\] Opening Ceremony](https://www.youtube.com/watch?v=DPUHv6F1PqU)** — **Major League Hacking** · `Hackathons` · Published 2026-12-23 21:37
+
+  About. Spend a week hacking with the MLH community at GHW Beginners Week!
+
+- **[Astra + Meta Muse 2.0 = INSANE AI Content System](https://www.youtube.com/watch?v=jp0UyvRBFKM)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-23 21:00
+
+  In this video I show you how to build an AI content team that runs on your own computer, with no server and no chat bots.
+
+- **[Stop Pasting Every Error Into AI](https://www.youtube.com/watch?v=omQbe1GLVP8)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-23 20:00
+
+  Stop pasting every error straight into AI. It feels faster, but it completely skips the single most important skill you can build: debugging.
+
+- **[It finally happened...](https://www.youtube.com/watch?v=4I3xRJ5xwtA)** — **Theo - t3.gg** · `Coding Vlogs` · Published 2026-12-22 02:43
+
+  Dario may have said 90% of code would be written by agents two years ago, but it finally happened, so lets talk about it.
+
+- **[Add Cursor Glow on Cards? (CSS Tutorial)](https://www.youtube.com/watch?v=4GA-tLFucPY)** — **Code with Ania Kubów** · `Project Builds` · Published 2026-12-22 00:01
+
+  Add Cursor Glow on Cards? (CSS Tutorial).
+
+- **[Pi Brain](https://www.youtube.com/watch?v=helapNnGz90)** — **Tina Huang** · `Coding Vlogs` · Published 2026-12-22 00:00
+
+  Pi Brain.
+
+- **[Google can see your photos.....](https://www.youtube.com/watch?v=mnYWmnK8_Q8)** — **NetworkChuck** · `Coding Vlogs` · Published 2026-12-22 00:00
+
+  Google can see your photos.....
+
+- **[Meet G-CAD: The Arduino Smart Door Built in Under 24 Hours!](https://www.youtube.com/watch?v=KA5PucUmY_s)** — **Major League Hacking** · `Hackathons` · Published 2026-12-21 22:00
+
+  What does it take to build a working smart lock in a single hackathon?
+
 ### 2026-12-23
 
 - **[hacking + Christmas](https://www.youtube.com/watch?v=42oRA9ubKZs)** — **NetworkChuck** · `Coding Vlogs` · Published 2026-12-23 08:50
