@@ -1,0 +1,90 @@
+[
+  {
+    "videoId": "42oRA9ubKZs",
+    "title": "hacking + Christmas",
+    "channel": "NetworkChuck",
+    "publishedAt": "2026-12-23T00:50:35+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/42oRA9ubKZs/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=42oRA9ubKZs",
+    "summary": "It's not too late to join the Advent of Cyber → hacking + Christmas.",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T03:42:59.334Z"
+  },
+  {
+    "videoId": "aPqG5OIbiJo",
+    "title": "Anthropic's best model now comes with a very long naughty list...",
+    "channel": "Fireship",
+    "publishedAt": "2026-12-22T20:12:56+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/aPqG5OIbiJo/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=aPqG5OIbiJo",
+    "summary": "Anthropic just dropped Opus and Sonnet 5.6, so let's look at what the new models can do, the growing list of things they refuse to do, and if it can build a horse.",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T03:42:59.334Z"
+  },
+  {
+    "videoId": "_DrNFrrr_vk",
+    "title": "JACKED | A short film about AI",
+    "channel": "Joma Tech",
+    "publishedAt": "2026-12-22T15:05:52+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/_DrNFrrr_vk/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=_DrNFrrr_vk",
+    "summary": "Desperate to finally get jacked, Alex hands control of his entire life over to an AI designed to optimize him. He does get jacked, but at what cost?",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T03:42:59.334Z"
+  },
+  {
+    "videoId": "ZiNc2o-RHwo",
+    "title": "Messy Code Is Actually Good",
+    "channel": "Tech With Tim",
+    "publishedAt": "2026-12-22T12:00:21+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/ZiNc2o-RHwo/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=ZiNc2o-RHwo",
+    "summary": "Your project getting messy? Good, that's exactly what you want, because messy is what teaches you to structure code properly before you make those mistakes in a real production codebase.",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T03:42:59.334Z"
+  },
+  {
+    "videoId": "ezKv7ToxU60",
+    "title": "Opus is back on top?",
+    "channel": "Theo - t3.gg",
+    "publishedAt": "2026-12-22T06:33:49+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/ezKv7ToxU60/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=ezKv7ToxU60",
+    "summary": "Anthropic released Claude Opus 5.6 today, and I got early access to use it, let's see what it can do.",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T03:42:59.334Z"
+  },
+  {
+    "videoId": "mJWxzMd5wNE",
+    "title": "devs are so bad at naming things (PART 2)",
+    "channel": "ForrestKnight",
+    "publishedAt": "2026-12-21T22:00:36+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/mJWxzMd5wNE/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=mJWxzMd5wNE",
+    "summary": "devs are so bad at naming things (PART 2).",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T03:42:59.334Z"
+  },
+  {
+    "videoId": "4YNH7JH7adk",
+    "title": "I Have a Problem With This Rust Rewrite",
+    "channel": "ForrestKnight",
+    "publishedAt": "2026-12-21T22:00:04+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/4YNH7JH7adk/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=4YNH7JH7adk",
+    "summary": "I liked these Rust rewrites a lot more when it wasn't Java. So Amazon is looking to rewrite just about all of their Java in Rust.",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T03:42:59.334Z"
+  },
+  {
+    "videoId": "04MpTEsSTHE",
+    "title": "Did Anthropic just kill Rust?",
+    "channel": "Fireship",
+    "publishedAt": "2026-12-21T20:12:46+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/04MpTEsSTHE/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=04MpTEsSTHE",
+    "summary": "Anthropic just open-sourced Rattle, a Rust-like programming language built for AI agents that refuses to build your code until it's mathematically proven correct. But is it actually good?",
+    "category": "Coding Vlogs",
+    "addedAt": "2026-12-23T03:42:59.334Z"
+  }
+]
