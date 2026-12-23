@@ -1,19 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#09090b" />
+  <meta name="theme-color" content="#0f0f0f" />
   <meta name="color-scheme" content="dark" />
   <meta name="description" content="TechTube — a curated, auto-synced video library for CS/IT students, hackathon builders, and self-taught developers." />
-  <title>TechTube — Curated dev videos for CS/IT students</title>
+  <title>TechTube</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff0000'/%3E%3Cpath d='M26 19.5 45 32 26 44.5z' fill='%23fff'/%3E%3C/svg%3E" />
 
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23dc2626'/%3E%3Cpath d='M26 19.5 45 32 26 44.5z' fill='%23fff'/%3E%3C/svg%3E" />
-
-  <!-- Google Fonts: Plus Jakarta Sans + JetBrains Mono -->
+  <!-- Roboto (YouTube's typeface) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS (Play CDN, zero build step) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -22,12 +21,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-          },
-          opacity: {
-            15: '0.15',
-            85: '0.85',
+            sans: ['Roboto', 'Arial', 'ui-sans-serif', 'system-ui', 'sans-serif'],
           },
         },
       },
@@ -35,82 +29,46 @@
   </script>
 
   <style>
-    html {
-      color-scheme: dark;
-      scrollbar-color: #3f3f46 #09090b;
+    html { color-scheme: dark; scrollbar-color: #606060 #0f0f0f; }
+    body { font-family: Roboto, Arial, ui-sans-serif, system-ui, sans-serif; text-rendering: optimizeLegibility; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #0f0f0f; }
+    ::-webkit-scrollbar-thumb { background: #606060; border: 2px solid #0f0f0f; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #909090; }
+
+    #sidebar { transition: transform 200ms ease, width 200ms ease; }
+
+    /* Watch page: normal = player above details with Up next beside both;
+       theater = player full-width above the details + Up next columns. */
+    .watch-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    @media (min-width: 1024px) {
+      .watch-layout { grid-template-columns: minmax(0, 1fr) 400px; }
+      .watch-layout #player-stage { grid-column: 1; grid-row: 1; }
+      .watch-layout #watch-primary { grid-column: 1; grid-row: 2; }
+      .watch-layout #watch-sidebar { grid-column: 2; grid-row: 1 / span 2; }
+      .watch-layout.theater { grid-template-columns: minmax(0, 1fr) 400px; }
+      .watch-layout.theater #player-stage { grid-column: 1 / -1; grid-row: 1; }
+      .watch-layout.theater #watch-primary { grid-column: 1; grid-row: 2; }
+      .watch-layout.theater #watch-sidebar { grid-column: 2; grid-row: 2; }
     }
 
-    body {
-      text-rendering: optimizeLegibility;
-    }
-
-    /* Keep horizontal chip scrolling clean on every platform. */
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-
-    /* Dark, unobtrusive page scrollbar. */
-    ::-webkit-scrollbar {
-      width: 10px;
-      height: 10px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #09090b;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #27272a;
-      border: 2px solid #09090b;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #3f3f46;
-    }
-
-    body.modal-open {
-      overflow: hidden;
-    }
-
-    /* Placeholder shown if a thumbnail cannot be loaded at all. */
     .thumb-fallback {
       background:
-        radial-gradient(120% 120% at 20% 0%, rgba(220, 38, 38, 0.28) 0%, rgba(24, 24, 27, 0) 55%),
-        linear-gradient(135deg, #27272a 0%, #18181b 55%, #09090b 100%);
+        radial-gradient(120% 120% at 20% 0%, rgba(255, 0, 0, 0.25) 0%, rgba(24, 24, 27, 0) 55%),
+        linear-gradient(135deg, #27272a 0%, #18181b 55%, #0f0f0f 100%);
     }
 
-    @keyframes tt-fade-in {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    @keyframes tt-modal-in {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
     @keyframes tt-card-in {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    #player-modal:not(.hidden) .modal-backdrop {
-      animation: tt-fade-in 180ms ease-out both;
-    }
-    #player-modal:not(.hidden) .modal-panel {
-      animation: tt-modal-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    }
-    .video-card {
-      animation: tt-card-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    }
+    .video-card { animation: tt-card-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
     @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
-      *,
-      *::before,
-      *::after {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -118,258 +76,230 @@
     }
   </style>
 </head>
-
-<body class="flex min-h-screen w-full flex-col bg-zinc-950 font-sans text-zinc-100 antialiased selection:bg-red-500/30 selection:text-white">
-  <a href="#video-grid" class="sr-only z-50 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
-    Skip to videos
-  </a>
-
+<body class="min-h-screen bg-[#0f0f0f] font-sans text-zinc-100 antialiased selection:bg-white/20">
   <!-- =====================================================================
-       Sticky Top Header
+       Sticky YouTube Top Header
        ===================================================================== -->
-  <header class="sticky top-0 z-40 h-16 shrink-0 border-b border-zinc-800/80 bg-zinc-950/95 backdrop-blur-sm">
-    <div class="flex h-full w-full items-center gap-2 px-4 sm:gap-4 sm:px-6">
-      <!-- Left: brand + live auto-sync indicator -->
-      <div class="flex min-w-0 shrink-0 items-center gap-3">
-        <a href="./" id="brand-link" class="group flex shrink-0 items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950" aria-label="TechTube home">
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-600 shadow-lg shadow-red-600/25 ring-1 ring-inset ring-white/15 transition duration-200 group-hover:bg-red-500 group-hover:shadow-red-500/30">
-            <i data-lucide="play" class="ml-0.5 h-4 w-4 fill-white text-white" aria-hidden="true"></i>
-          </span>
-          <span class="hidden whitespace-nowrap text-xl font-extrabold tracking-tight text-white min-[480px]:inline">TechTube</span>
-        </a>
-
-        <span id="sync-indicator" class="hidden items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.06] px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-emerald-300/90 lg:inline-flex" title="Videos are auto-synced via GitHub Actions">
-          <span class="relative flex h-1.5 w-1.5" aria-hidden="true">
-            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none"></span>
-            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-          </span>
-          Auto-Synced
+  <header class="sticky top-0 z-50 flex h-14 w-full shrink-0 items-center justify-between gap-2 border-b border-zinc-800/80 bg-[#0f0f0f] px-4">
+    <!-- Left: hamburger + logo -->
+    <div class="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
+      <button id="menu-toggle" type="button" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-100 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-label="Toggle sidebar guide" aria-expanded="true" title="Guide">
+        <i data-lucide="menu" class="h-5 w-5" aria-hidden="true"></i>
+      </button>
+      <a id="brand-link" href="#" class="flex shrink-0 items-center gap-1.5 rounded-lg px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-label="TechTube home">
+        <span class="flex h-7 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ff0000]" aria-hidden="true">
+          <i data-lucide="play" class="ml-0.5 h-4 w-4 fill-white text-white"></i>
         </span>
-      </div>
+        <span class="hidden text-lg font-bold tracking-tight text-white min-[480px]:inline sm:text-xl">TechTube</span>
+      </a>
+    </div>
 
-      <!-- Center: pill search -->
-      <div class="flex min-w-0 flex-1 justify-center sm:px-2">
-        <form id="search-form" role="search" class="relative w-full max-w-xl" autocomplete="off">
-          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 sm:left-4" aria-hidden="true"></i>
+    <!-- Center: YouTube pill search -->
+    <form id="search-form" role="search" autocomplete="off" class="flex min-w-0 flex-1 items-center justify-center px-1 sm:px-6">
+      <div class="flex w-full max-w-xl items-center">
+        <div class="relative min-w-0 flex-1">
           <input
             id="search-input"
             type="text"
             name="q"
-            inputmode="search"
-            enterkeyhint="search"
             maxlength="80"
-            placeholder="Search videos…"
-            aria-label="Search videos by title, channel, or summary"
+            placeholder="Search"
+            aria-label="Search videos"
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
-            class="h-10 w-full rounded-full border border-zinc-800 bg-zinc-900 pl-9 pr-9 text-base text-zinc-100 placeholder:text-zinc-500 outline-none transition duration-150 hover:border-zinc-700 focus:border-red-500/60 focus:bg-zinc-900 focus:ring-2 focus:ring-red-500/20 sm:pl-11 sm:pr-20 sm:text-sm"
+            class="h-10 w-full rounded-l-full border border-r-0 border-zinc-800 bg-[#121212] pl-4 pr-10 text-base text-zinc-100 placeholder:text-zinc-500 outline-none transition-colors focus:border-blue-500/80 sm:text-sm"
           />
-          <kbd id="search-hint" class="pointer-events-none absolute right-3.5 top-1/2 hidden h-6 min-w-[1.5rem] -translate-y-1/2 items-center justify-center rounded-md border border-zinc-700/80 bg-zinc-800/80 px-1.5 font-mono text-[11px] font-medium text-zinc-400 transition-opacity duration-150 sm:inline-flex" title="Press / to search" aria-hidden="true">/</kbd>
-          <button
-            id="search-clear"
-            type="button"
-            class="absolute right-2 top-1/2 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 sm:right-2.5"
-            aria-label="Clear search"
-            title="Clear search"
-          >
+          <button id="search-clear" type="button" class="absolute right-2 top-1/2 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-label="Clear search" title="Clear search">
             <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
           </button>
-        </form>
-      </div>
-
-      <!-- Right: Watch Later counter + GitHub source link -->
-      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        <button
-          id="watch-later-button"
-          type="button"
-          class="group inline-flex h-10 items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-2 text-sm font-medium text-zinc-200 transition duration-150 hover:border-zinc-700 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 sm:gap-2 sm:px-3"
-          aria-label="Show Watch Later videos"
-          title="Watch Later"
-        >
-          <i data-lucide="bookmark" class="h-4 w-4 text-zinc-400 transition group-hover:text-white" aria-hidden="true"></i>
-          <span class="hidden whitespace-nowrap xl:inline">Watch Later</span>
-          <span id="watch-later-count" class="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-zinc-800 px-1.5 font-mono text-[11px] font-semibold text-zinc-200 transition-colors duration-150 group-hover:bg-zinc-700">0</span>
+          <kbd id="search-kbd" class="pointer-events-none absolute right-3 top-1/2 hidden h-5 -translate-y-1/2 items-center rounded border border-zinc-700 bg-zinc-800 px-1.5 font-sans text-[11px] leading-none text-zinc-400 sm:inline-flex" aria-hidden="true" title="Press / to search">/</kbd>
+        </div>
+        <button id="search-submit" type="submit" class="flex h-10 shrink-0 items-center justify-center rounded-r-full border border-l-0 border-zinc-800 bg-zinc-800 px-5 text-zinc-100 transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-label="Search" title="Search">
+          <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
         </button>
-
-        <a
-          href="https://github.com/chryslerx7/techtube"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-zinc-300 transition duration-150 hover:border-zinc-700 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 min-[360px]:inline-flex"
-          aria-label="View TechTube source on GitHub (opens in a new tab)"
-          title="View source on GitHub"
-        >
-          <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-current" aria-hidden="true">
-            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
-          </svg>
-        </a>
       </div>
-    </div>
-  </header>
+    </form>
 
-  <!-- =====================================================================
-       Sticky Category Chip Bar
-       ===================================================================== -->
-  <nav id="filter-bar" aria-label="Filter videos" class="sticky top-16 z-30 shrink-0 border-b border-zinc-800/80 bg-zinc-950/95 backdrop-blur-sm">
-    <div class="flex w-full items-center gap-3 px-4 py-3 sm:px-6">
-      <div id="chip-scroll" class="no-scrollbar -my-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1">
-        <button type="button" data-filter="all" aria-pressed="true" class="filter-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-white bg-white px-3.5 py-1.5 text-[13px] font-semibold leading-5 text-zinc-950 shadow-sm shadow-black/30 transition-colors duration-150 hover:border-zinc-200 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">All</button>
-        <button type="button" data-filter="Hackathons" aria-pressed="false" class="filter-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-[13px] font-medium leading-5 text-zinc-300 transition-colors duration-150 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">Hackathons</button>
-        <button type="button" data-filter="CS / IT Student Life" aria-pressed="false" class="filter-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-[13px] font-medium leading-5 text-zinc-300 transition-colors duration-150 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">CS / IT Student Life</button>
-        <button type="button" data-filter="Day in the Life" aria-pressed="false" class="filter-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-[13px] font-medium leading-5 text-zinc-300 transition-colors duration-150 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">Day in the Life</button>
-        <button type="button" data-filter="Coding Vlogs" aria-pressed="false" class="filter-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-[13px] font-medium leading-5 text-zinc-300 transition-colors duration-150 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">Coding Vlogs</button>
-        <button type="button" data-filter="Project Builds" aria-pressed="false" class="filter-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-[13px] font-medium leading-5 text-zinc-300 transition-colors duration-150 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">Project Builds</button>
-        <button type="button" data-filter="watchLater" aria-pressed="false" class="filter-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-[13px] font-medium leading-5 text-zinc-300 transition-colors duration-150 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">Watch Later</button>
-        <button type="button" data-filter="watched" aria-pressed="false" class="filter-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-[13px] font-medium leading-5 text-zinc-300 transition-colors duration-150 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">Watched</button>
-      </div>
-
-      <div class="hidden shrink-0 items-center gap-2 border-l border-zinc-800/80 py-1 pl-4 lg:flex">
-        <i data-lucide="library" class="h-3.5 w-3.5 text-zinc-500" aria-hidden="true"></i>
-        <span id="total-count" class="whitespace-nowrap font-mono text-xs font-medium text-zinc-400" aria-live="polite">Loading…</span>
-      </div>
-    </div>
-  </nav>
-
-  <!-- =====================================================================
-       Main content
-       ===================================================================== -->
-  <main class="flex w-full flex-1 flex-col">
-    <!-- Active filter summary (hidden until a chip or search is active) -->
-    <div id="results-summary" class="hidden w-full items-center justify-between gap-3 px-4 pt-6 sm:px-6">
-      <p id="results-text" class="min-w-0 text-sm leading-relaxed text-zinc-400" aria-live="polite"></p>
-      <button type="button" data-action="reset-filters" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition hover:border-zinc-700 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70">
-        <i data-lucide="rotate-cw" class="h-3.5 w-3.5" aria-hidden="true"></i>
-        Clear filters
+    <!-- Right: quick icon buttons with tooltips -->
+    <div class="flex shrink-0 items-center gap-0.5 sm:gap-1">
+      <button id="watch-later-button" type="button" class="group relative flex h-10 w-10 items-center justify-center rounded-full text-zinc-100 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-label="Watch Later" title="Watch Later">
+        <i data-lucide="clock" class="h-5 w-5" aria-hidden="true"></i>
+        <span id="watch-later-count" class="absolute -right-0.5 -top-0.5 hidden min-w-[18px] items-center justify-center rounded-full bg-[#ff0000] px-1 text-[10px] font-bold leading-[18px] text-white">0</span>
+        <span class="pointer-events-none absolute left-1/2 top-full z-50 mt-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-zinc-700 px-2 py-1 text-xs font-medium text-white shadow-lg group-hover:block group-focus-visible:block" role="tooltip">Watch Later</span>
+      </button>
+      <button id="history-button" type="button" class="group relative flex h-10 w-10 items-center justify-center rounded-full text-zinc-100 transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-label="History" title="History">
+        <i data-lucide="history" class="h-5 w-5" aria-hidden="true"></i>
+        <span class="pointer-events-none absolute left-1/2 top-full z-50 mt-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-zinc-700 px-2 py-1 text-xs font-medium text-white shadow-lg group-hover:block group-focus-visible:block" role="tooltip">History</span>
       </button>
     </div>
-
-    <!-- Full-width responsive video grid -->
-    <section id="video-grid" aria-label="Videos" aria-busy="true" class="w-full px-4 sm:px-6 py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-8"></section>
-
-    <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
-  </main>
-
-  <!-- Footer -->
-  <footer class="mt-auto w-full border-t border-zinc-900 px-4 py-8 sm:px-6">
-    <div class="flex w-full flex-col items-center justify-between gap-3 text-xs text-zinc-500 sm:flex-row">
-      <p class="flex items-center gap-2 text-center sm:text-left">
-        <span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-red-600" aria-hidden="true">
-          <i data-lucide="play" class="ml-0.5 h-2.5 w-2.5 fill-white text-white"></i>
-        </span>
-        TechTube — curated dev videos, auto-synced via YouTube RSS.
-      </p>
-      <p class="font-mono text-[11px] tracking-tight text-zinc-600">All dates in Asia/Manila (UTC+8)</p>
-    </div>
-  </footer>
-
+  </header>
   <!-- =====================================================================
-       Embedded Theater Player Modal
+       App shell: collapsible guide sidebar + content
        ===================================================================== -->
-  <div id="player-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="player-title" aria-describedby="player-summary">
-    <div id="player-backdrop" class="modal-backdrop absolute inset-0 bg-black/80 backdrop-blur-sm" aria-hidden="true"></div>
+  <div class="flex w-full items-start">
+    <!-- Mobile slide-over backdrop -->
+    <div id="drawer-backdrop" class="fixed inset-0 z-40 hidden bg-black/60 lg:hidden" aria-hidden="true"></div>
 
-    <div id="player-shell" class="relative flex min-h-full w-full items-start justify-center overflow-y-auto p-0 sm:items-center sm:p-6">
-      <div id="player-panel" class="modal-panel relative w-full max-w-5xl overflow-hidden border border-white/10 bg-black/85 shadow-2xl shadow-black/70 backdrop-blur-sm sm:my-8 sm:rounded-2xl">
-        <!-- 16:9 theater player -->
-        <div class="relative aspect-video w-full bg-black">
-          <div id="player-frame" class="absolute inset-0 h-full w-full"></div>
+    <!-- Left guide sidebar -->
+    <aside id="sidebar" class="fixed left-0 top-14 z-50 h-[calc(100vh-3.5rem)] w-60 shrink-0 -translate-x-full overflow-y-auto bg-[#0f0f0f] pb-6 lg:sticky lg:top-14 lg:z-30 lg:h-[calc(100vh-3.5rem)] lg:translate-x-0" aria-label="Guide">
+      <!-- Expanded guide -->
+      <nav id="guide-expanded" class="px-3 py-3" aria-label="Primary">
+        <ul class="space-y-0.5">
+          <li>
+            <button type="button" data-nav="home" class="flex h-10 w-full items-center gap-6 rounded-lg px-3 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-800/70">
+              <i data-lucide="home" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">Home</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-nav="history" class="flex h-10 w-full items-center gap-6 rounded-lg px-3 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-800/70">
+              <i data-lucide="history" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">History</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-nav="watchLater" class="flex h-10 w-full items-center gap-6 rounded-lg px-3 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-800/70">
+              <i data-lucide="clock" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">Watch Later</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-nav="liked" class="flex h-10 w-full items-center gap-6 rounded-lg px-3 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-800/70">
+              <i data-lucide="thumbs-up" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">Liked Videos</span>
+            </button>
+          </li>
+        </ul>
 
-          <div id="player-loading" class="pointer-events-none absolute inset-0 z-[5] hidden items-center justify-center bg-black">
-            <div class="flex flex-col items-center gap-3 text-zinc-400">
-              <span class="h-8 w-8 animate-spin rounded-full border-2 border-zinc-800 border-t-red-500" aria-hidden="true"></span>
-              <span class="font-mono text-[11px] uppercase tracking-[0.18em]">Loading player</span>
+        <hr class="my-3 border-zinc-800" />
+
+        <p class="px-3 pb-1 pt-0.5 text-base font-semibold tracking-tight text-white">Subscriptions</p>
+        <ul id="subscriptions-list" class="space-y-0.5">
+          <li class="px-3 py-2 text-sm text-zinc-400">Loading subscriptions…</li>
+        </ul>
+      </nav>
+
+      <!-- Collapsed desktop mini-rail -->
+      <nav id="guide-mini" class="hidden flex-col items-stretch gap-1 px-1.5 py-2" aria-label="Primary compact">
+        <button type="button" data-nav="home" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
+          <i data-lucide="home" class="h-5 w-5" aria-hidden="true"></i><span class="max-w-full truncate">Home</span>
+        </button>
+        <button type="button" data-nav="history" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
+          <i data-lucide="history" class="h-5 w-5" aria-hidden="true"></i><span class="max-w-full truncate">History</span>
+        </button>
+        <button type="button" data-nav="watchLater" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
+          <i data-lucide="clock" class="h-5 w-5" aria-hidden="true"></i><span class="max-w-full truncate">Watch Later</span>
+        </button>
+        <button type="button" data-nav="liked" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
+          <i data-lucide="thumbs-up" class="h-5 w-5" aria-hidden="true"></i><span class="max-w-full truncate">Liked</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main column -->
+    <main class="min-w-0 flex-1">
+      <!-- =================================================================
+           Home Feed View
+           ================================================================= -->
+      <section id="home-view" aria-label="Home feed">
+        <!-- Sticky category chip bar -->
+        <div id="filter-bar" class="no-scrollbar sticky top-14 z-30 flex w-full items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-zinc-800/80 bg-[#0f0f0f]/95 px-6 py-3 backdrop-blur">
+          <button type="button" data-filter="all" class="filter-chip shrink-0 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-black transition-colors hover:bg-zinc-200">All</button>
+          <button type="button" data-filter="Hackathons" class="filter-chip shrink-0 rounded-lg bg-zinc-800/90 px-3 py-1.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-700">Hackathons</button>
+          <button type="button" data-filter="CS / IT Student Life" class="filter-chip shrink-0 rounded-lg bg-zinc-800/90 px-3 py-1.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-700">CS / IT Student Life</button>
+          <button type="button" data-filter="Day in the Life" class="filter-chip shrink-0 rounded-lg bg-zinc-800/90 px-3 py-1.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-700">Day in the Life</button>
+          <button type="button" data-filter="Coding Vlogs" class="filter-chip shrink-0 rounded-lg bg-zinc-800/90 px-3 py-1.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-700">Coding Vlogs</button>
+          <button type="button" data-filter="Project Builds" class="filter-chip shrink-0 rounded-lg bg-zinc-800/90 px-3 py-1.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-700">Project Builds</button>
+          <button type="button" data-filter="unwatched" class="filter-chip shrink-0 rounded-lg bg-zinc-800/90 px-3 py-1.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-700">Unwatched</button>
+        </div>
+
+        <!-- Feed / section header (search results, library sections, channel filter) -->
+        <div id="feed-header" class="hidden flex-wrap items-center justify-between gap-3 px-6 pt-5">
+          <div class="min-w-0">
+            <h2 id="feed-title" class="truncate text-xl font-bold tracking-tight text-white"></h2>
+            <p id="feed-subtitle" class="mt-0.5 text-sm text-zinc-400"></p>
+          </div>
+          <button id="feed-clear" type="button" class="hidden h-9 shrink-0 items-center gap-1.5 rounded-full bg-zinc-800 px-4 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-700" data-feed-action=""></button>
+        </div>
+
+        <!-- Responsive video grid -->
+        <section id="video-grid" aria-label="Videos" aria-busy="true" class="grid w-full grid-cols-1 gap-x-4 gap-y-8 p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></section>
+      </section>
+      <!-- =================================================================
+           Dedicated Watch Page View
+           ================================================================= -->
+      <section id="watch-view" class="hidden w-full px-4 pb-12 pt-4 sm:px-6" aria-label="Watch">
+        <div id="watch-layout" class="watch-layout mx-auto w-full max-w-[1750px]">
+          <!-- Player -->
+          <div id="player-stage" class="min-w-0">
+            <div id="player-wrap" class="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
+              <div id="player-frame" class="absolute inset-0 h-full w-full"></div>
+              <div id="player-loading" class="pointer-events-none absolute inset-0 z-[5] hidden items-center justify-center bg-black">
+                <span class="h-8 w-8 animate-spin rounded-full border-2 border-zinc-800 border-t-white" aria-hidden="true"></span>
+              </div>
             </div>
           </div>
 
-          <button
-            id="player-close"
-            type="button"
-            class="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/70 text-zinc-200 shadow-lg shadow-black/40 backdrop-blur transition duration-150 hover:border-red-500/50 hover:bg-red-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-            aria-label="Close player"
-            title="Close (Esc)"
-          >
-            <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
-          </button>
-        </div>
+          <!-- Title, channel row, actions, description -->
+          <div id="watch-primary" class="min-w-0">
+            <div class="flex items-start justify-between gap-3">
+              <h1 id="watch-title" class="min-w-0 text-lg font-bold leading-snug tracking-tight text-white sm:text-xl"></h1>
+              <button id="theater-toggle" type="button" class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-zinc-800/80 px-3 text-xs font-medium text-zinc-100 transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false" aria-label="Toggle theater mode" title="Theater mode">
+                <i data-lucide="maximize-2" class="h-4 w-4" aria-hidden="true"></i><span id="theater-label" class="hidden sm:inline">Theater mode</span>
+              </button>
+            </div>
 
-        <!-- Details -->
-        <div class="space-y-4 p-4 sm:p-6">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="player-category" class="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/80 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-200">
-              <span class="h-1.5 w-1.5 rounded-full bg-current opacity-80" aria-hidden="true"></span>
-              <span id="player-category-label"></span>
-            </span>
-            <span id="player-video-id" class="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-600"></span>
-          </div>
-
-          <h2 id="player-title" class="text-lg font-extrabold leading-snug tracking-tight text-white sm:text-2xl"></h2>
-
-          <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div class="flex min-w-0 items-center gap-3">
-              <span id="player-avatar" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-base font-extrabold text-white" aria-hidden="true"></span>
-              <div class="min-w-0">
-                <p id="player-channel" class="truncate text-sm font-bold text-white"></p>
-                <p id="player-meta" class="mt-0.5 truncate font-mono text-[11px] text-zinc-500"></p>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+              <div class="flex min-w-0 items-center gap-3">
+                <div id="watch-avatar" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" aria-hidden="true"></div>
+                <p id="watch-channel" class="truncate text-sm font-semibold text-white"></p>
+                <button id="subscribe-button" type="button" class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false"></button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="watch-like" type="button" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false"></button>
+                <button id="watch-watch-later" type="button" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false"></button>
+                <button id="watch-share" type="button" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"></button>
+                <a id="watch-youtube-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"></a>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="player-watched" type="button" aria-pressed="false" class="inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
-                <span data-icon="off" class="inline-flex" aria-hidden="true"><i data-lucide="eye" class="h-4 w-4"></i></span>
-                <span data-icon="on" class="hidden" aria-hidden="true"><i data-lucide="check" class="h-4 w-4"></i></span>
-                <span data-label>Mark as Watched</span>
-              </button>
-
-              <button id="player-watch-later" type="button" aria-pressed="false" class="inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950">
-                <span data-icon="off" class="inline-flex" aria-hidden="true"><i data-lucide="plus" class="h-4 w-4"></i></span>
-                <span data-icon="on" class="hidden" aria-hidden="true"><i data-lucide="check" class="h-4 w-4"></i></span>
-                <span data-label>Watch Later</span>
-              </button>
+            <!-- Expandable description box -->
+            <div class="mt-3 rounded-xl bg-zinc-900/90 p-3.5 text-sm transition-colors hover:bg-zinc-800/90">
+              <div class="flex flex-wrap items-center gap-2 font-medium text-zinc-100">
+                <span id="watch-date"></span>
+                <span id="watch-category" class="rounded-md bg-zinc-800 px-2 py-0.5 text-xs font-medium text-zinc-200"></span>
+              </div>
+              <p id="watch-summary" class="mt-1 line-clamp-2 whitespace-pre-line text-sm leading-relaxed text-zinc-300"></p>
+              <button id="watch-desc-toggle" type="button" class="mt-1 hidden items-center text-sm font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-expanded="false">...more</button>
             </div>
           </div>
 
-          <!-- Expandable description + YouTube fallback -->
-          <div class="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-4">
-            <p class="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">Description</p>
-            <p id="player-summary" class="line-clamp-2 whitespace-pre-line text-sm leading-relaxed text-zinc-300"></p>
-
-            <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800/70 pt-3">
-              <button id="player-desc-toggle" type="button" aria-expanded="false" aria-controls="player-summary" class="hidden items-center gap-1 rounded-md text-xs font-semibold text-zinc-300 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70">
-                <span id="player-desc-label">Show more</span>
-                <span id="player-desc-icon" class="inline-flex transition-transform duration-200" aria-hidden="true">
-                  <i data-lucide="chevron-down" class="h-4 w-4"></i>
-                </span>
-              </button>
-
-              <div class="ml-auto flex flex-wrap items-center justify-end gap-3">
-                <span class="hidden items-center gap-1.5 text-[11px] text-zinc-500 sm:inline-flex">
-                  Press
-                  <kbd class="rounded border border-zinc-700 bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-300">Esc</kbd>
-                  to close
-                </span>
-                <a
-                  id="player-youtube-link"
-                  href="https://www.youtube.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-red-500/50 hover:bg-red-500/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70"
-                >
-                  <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current text-red-500" aria-hidden="true">
-                    <path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.25 3.6L9.6 15.6Z"/>
-                  </svg>
-                  Open on YouTube
-                </a>
+          <!-- Up next sidebar -->
+          <aside id="watch-sidebar" class="w-full min-w-0 shrink-0 lg:w-[400px]" aria-label="Up next">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-base font-semibold text-white">Up next</h2>
+              <div class="flex items-center gap-2 text-xs font-medium text-zinc-300">
+                <span>Autoplay</span>
+                <button id="autoplay-toggle" type="button" role="switch" aria-checked="true" aria-label="Autoplay" class="relative h-5 w-10 shrink-0 rounded-full bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f]">
+                  <span class="absolute left-0.5 top-0.5 h-4 w-4 translate-x-5 rounded-full bg-zinc-950 transition-transform"></span>
+                </button>
               </div>
             </div>
-          </div>
+            <div id="up-next-list" class="mt-2 flex flex-col gap-1"></div>
+          </aside>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-[80] hidden -translate-x-1/2 items-center gap-2 rounded-lg bg-zinc-100 px-4 py-3 text-sm font-medium text-zinc-950 shadow-2xl shadow-black/50" role="status" aria-live="polite">
+    <i data-lucide="link" class="h-4 w-4" aria-hidden="true"></i>
+    <span id="toast-message"></span>
   </div>
 
   <!-- Lucide Icons (CDN) + Vanilla JS app -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="app.js"></script>
+
+
+
 </body>
 </html>
