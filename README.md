@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-25
 
+- **[How to Use AI Without Getting Worse](https://www.youtube.com/watch?v=6cARWwMAAYk)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-24 20:00
+
+  When should you start using coding agents like Claude Code or Codex, and how do you avoid them making you worse? Only use them inside a git repo with tests already in place.
+
+- **[signing up for the hackathon for the prize? no. free food and swag.](https://www.youtube.com/watch?v=WThVW2u6ok4)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-24 19:29
+
+  signing up for the hackathon for the prize? no. free food and swag.
+
+- **[How The Web Works & Why It's Important When Building With AI](https://www.youtube.com/watch?v=ciaK4u1QF8o)** — **Traversy Media** · `Coding Vlogs` · Published 2026-12-24 01:23
+
+  What actually happens between typing a URL and seeing the page? This is a visual walkthrough of how the web works, step by step.
+
 - **[Build Something Tonight. I'm Building Too 💻 | 1 Hour Vibe Coding With Me](https://www.youtube.com/watch?v=5CU9ZhmDkJQ)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-25 08:00
 
   Build Something Tonight. I'm Building Too 💻 \| 1 Hour Vibe Coding With Me.

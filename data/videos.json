@@ -1,5 +1,43 @@
 [
   {
+    "videoId": "6cARWwMAAYk",
+    "title": "How to Use AI Without Getting Worse",
+    "channel": "Tech With Tim",
+    "publishedAt": "2026-12-24T12:00:13+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/6cARWwMAAYk/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=6cARWwMAAYk",
+    "summary": "When should you start using coding agents like Claude Code or Codex, and how do you avoid them making you worse? Only use them inside a git repo with tests already in place.",
+    "category": "Coding Vlogs",
+    "type": "short",
+    "addedAt": "2026-12-24T16:29:21.799Z",
+    "channelId": "UC4JX40jDee_tINbkjycV4Sg"
+  },
+  {
+    "videoId": "WThVW2u6ok4",
+    "title": "signing up for the hackathon for the prize? no. free food and swag.",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-24T11:29:21.799Z",
+    "thumbnail": "https://i.ytimg.com/vi/WThVW2u6ok4/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=WThVW2u6ok4",
+    "summary": "signing up for the hackathon for the prize? no. free food and swag.",
+    "category": "Hackathons",
+    "type": "short",
+    "addedAt": "2026-12-24T16:29:21.799Z"
+  },
+  {
+    "videoId": "ciaK4u1QF8o",
+    "title": "How The Web Works & Why It's Important When Building With AI",
+    "channel": "Traversy Media",
+    "publishedAt": "2026-12-23T17:23:23+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/ciaK4u1QF8o/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=ciaK4u1QF8o",
+    "summary": "What actually happens between typing a URL and seeing the page? This is a visual walkthrough of how the web works, step by step.",
+    "category": "Coding Vlogs",
+    "type": "video",
+    "addedAt": "2026-12-24T16:29:21.799Z",
+    "channelId": "UC29ju8bIPH5as8OGnQzwJyA"
+  },
+  {
     "videoId": "5CU9ZhmDkJQ",
     "title": "Build Something Tonight. I'm Building Too 💻 | 1 Hour Vibe Coding With Me",
     "channel": "YouTube Shorts",
