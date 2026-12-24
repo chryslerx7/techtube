@@ -26,7 +26,8 @@ const FETCH_TIMEOUT_MS = 20_000;
 const MAX_FETCH_ATTEMPTS = 2;
 const SUMMARY_MAX_LENGTH = 260;
 const YOUTUBE_POSTS_HEADERS = Object.freeze({
-  'User-Agent': 'Mozilla/5.0',
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   'Accept-Language': 'en-US,en;q=0.9',
 });
 
@@ -908,9 +909,8 @@ function mapYouTubePost(renderer, channel = {}) {
   return {
     id: postId,
     author: channelName,
-    channelId: typeof channel.id === 'string' ? channel.id : '',
-    avatar: channelAvatarUrl,
-    date: publishedTimeText,
+    avatar: channelAvatarUrl || '',
+    date: publishedTimeText || 'Recent',
     content: postText,
     image: attachedImageUrl || '',
     pollOptions: pollChoices || [],

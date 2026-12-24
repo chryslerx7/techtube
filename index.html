@@ -166,11 +166,6 @@
             </button>
           </li>
           <li>
-            <button type="button" data-nav="posts" class="flex h-10 w-full items-center gap-6 rounded-lg px-3 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-800/70">
-              <i data-lucide="newspaper" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">Posts</span>
-            </button>
-          </li>
-          <li>
             <button type="button" data-nav="history" class="flex h-10 w-full items-center gap-6 rounded-lg px-3 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-800/70">
               <i data-lucide="history" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">History</span>
             </button>
@@ -230,9 +225,6 @@
             <path d="M10.4 8.5 15.4 12l-5 3.5v-7Z" fill="#fff"></path>
           </svg><span class="whitespace-nowrap">Shorts</span>
         </button>
-        <button type="button" data-nav="posts" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-0.5 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
-          <i data-lucide="newspaper" class="h-5 w-5" aria-hidden="true"></i><span class="whitespace-nowrap">Posts</span>
-        </button>
         <button type="button" data-nav="history" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-0.5 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
           <i data-lucide="history" class="h-5 w-5" aria-hidden="true"></i><span class="whitespace-nowrap">History</span>
         </button>
@@ -281,6 +273,17 @@
             <h2 class="text-xl font-bold tracking-tight text-white">Shorts</h2>
           </div>
           <div id="shorts-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
+        </section>
+
+        <!-- Latest YouTube Community posts shelf: hidden gracefully when posts.json is empty -->
+        <section id="posts-shelf" class="hidden px-6 pt-6" aria-label="Latest YouTube posts">
+          <div class="mb-4 flex items-center gap-2">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#ff0000] text-white" aria-hidden="true">
+              <i data-lucide="message-square" class="h-4 w-4"></i>
+            </span>
+            <h2 class="text-xl font-bold tracking-tight text-white">Latest YouTube posts</h2>
+          </div>
+          <div id="posts-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-live="polite"></div>
         </section>
 
         <!-- Responsive video grid -->
@@ -404,29 +407,6 @@
           <h2 class="mt-5 text-xl font-bold tracking-tight text-white">No Shorts yet</h2>
           <p class="mt-2 max-w-md text-sm leading-relaxed text-zinc-400">Vertical Shorts will show up here as soon as they are curated. Check back soon!</p>
           <button id="shorts-empty-home" type="button" class="mt-6 inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">Back to Home</button>
-        </div>
-      </section>
-      <!-- =================================================================
-           YouTube Community Posts View
-           ================================================================= -->
-      <section id="posts-view" class="hidden w-full" aria-label="Community Posts">
-        <div class="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-6">
-          <!-- Header + topic filter pills -->
-          <div class="flex flex-col gap-3">
-            <div class="flex items-center gap-3">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-zinc-200" aria-hidden="true">
-                <i data-lucide="newspaper" class="h-5 w-5"></i>
-              </span>
-              <div class="min-w-0">
-                <h1 class="text-xl font-bold tracking-tight text-white sm:text-2xl">Community Posts</h1>
-                <p id="posts-subtitle" class="mt-0.5 text-sm text-zinc-400">Loading posts…</p>
-              </div>
-            </div>
-            <div id="posts-topic-bar" class="no-scrollbar flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-0.5" role="group" aria-label="Filter community posts by topic"></div>
-          </div>
-
-          <!-- Posts timeline -->
-          <div id="posts-list" class="flex flex-col gap-4" aria-live="polite" aria-busy="true"></div>
         </div>
       </section>
     </main>
