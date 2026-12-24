@@ -1,5 +1,38 @@
 [
   {
+    "id": "UgkxBBt06XFqm6PY2TOAV53bBEk5d7Ll5wRr",
+    "author": "Tech With Tim",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_k15oXl74WcnpdL-uVBv6IHBgAfXEEnpUiS-IoEyV1auyY=s76-c-k-c0x00ffffff-no-rj-mo",
+    "date": "7 months ago (edited)",
+    "content": "I use AI to write code every single day. Here's why fundamentals matter more than ever.\n\nI make YouTube videos about AI coding tools for a living. Claude Code, Codex, Cursor, all of them. So when I say this, know it's coming from someone deep in the AI coding world, not yelling from the sidelines.\n\nAI has made me mass produce bad code faster than I ever could before.\n\nAI doesn't just fail, it fails with perfect syntax and zero warnings. The bug looks exactly like correct code, which makes it way harder to debug than something you wrote yourself and actually understand. I've spent 3 hours in a back and forth loop asking AI to fix something that a 20 minute focused debugging session would have solved if I understood the code better.\n\nThe people who get the most out of AI coding tools are the ones who already have the fundamentals down. Not because AI is bad, but because you need to be the quality filter. You need to catch the edge cases, the race conditions, the stuff that looks right in a code review but falls apart under real conditions.\n\nToo many people skip straight to vibe coding and wonder why everything breaks. AI compresses the typing, not the thinking.\n\nThat's honestly why I'm a fan of Boot.dev, who’s been a long term partner of the channel. It's an interactive platform that teaches you backend development and computer science through hands-on coding challenges.\n\nYou're not watching someone else code or copy pasting from a tutorial, you're actually solving problems yourself in Python, Go, SQL, and other languages. The courses are structured so you build real understanding of things like data structures, algorithms, HTTP, and databases, the stuff that makes you dangerous when you combine it with AI tools. They also have a massive Discord community where people help each other and stay accountable, which makes a huge difference when you're learning.\n\nIf you're serious about becoming a developer and not just someone who can prompt an AI, learn the fundamentals, and a great way to do that is Boot.dev.\n\nThe fundamentals have never been more valuable.\n\nCheck it out here: https://boot.dev/?promo=TECHWITHTIM and use my code TECHWITHTIM to get 25% off your first payment for boot.dev",
+    "image": "",
+    "pollOptions": [],
+    "url": "https://youtube.com/post/UgkxBBt06XFqm6PY2TOAV53bBEk5d7Ll5wRr",
+    "initialLikes": 282
+  },
+  {
+    "id": "Ugkx8CvLSiHADT3n-f6_yEgPvU3ML8hFGyyv",
+    "author": "Tech With Tim",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_k15oXl74WcnpdL-uVBv6IHBgAfXEEnpUiS-IoEyV1auyY=s76-c-k-c0x00ffffff-no-rj-mo",
+    "date": "9 months ago",
+    "content": "How many comparisons does Python actually perform?",
+    "image": "https://yt3.ggpht.com/Lei-242HookGHglD2CeFnMh-Sow21DvuBagB77_F5nj92-vCfKzS9j2lFEYi070rQi1H11nrg35ROL4=s415-c-fcrop64=1,01d30000fe2cffff-rw-nd-v1",
+    "pollOptions": [],
+    "url": "https://youtube.com/post/Ugkx8CvLSiHADT3n-f6_yEgPvU3ML8hFGyyv",
+    "initialLikes": 628
+  },
+  {
+    "id": "UgkxHaK_NdFZ8Gs7ZW6_WXbrlIhTrMmHX_d6",
+    "author": "Tech With Tim",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_k15oXl74WcnpdL-uVBv6IHBgAfXEEnpUiS-IoEyV1auyY=s76-c-k-c0x00ffffff-no-rj-mo",
+    "date": "9 months ago",
+    "content": "How does Python actually parse this line?",
+    "image": "https://yt3.ggpht.com/_dFYAVSgKqmOkYpOc0lOxyoaPojJQbgsno9RcCiFIyCTlw2y0EiDSZG44qOe2Gc1BekrW4Lx4yCwSg=s337-c-fcrop64=1,023d0000fdc2ffff-rw-nd-v1",
+    "pollOptions": [],
+    "url": "https://youtube.com/post/UgkxHaK_NdFZ8Gs7ZW6_WXbrlIhTrMmHX_d6",
+    "initialLikes": 489
+  },
+  {
     "id": "UgkxoIy_tF1Yt1_ldmzk0dw19N1Ig05-OPyE",
     "author": "Code with Ania Kubów",
     "avatar": "https://yt3.googleusercontent.com/CALIyblKHLncjzU4Fx4WmdC1vDhZTBTBosbYJI5DsWJVHXrtlftBhzn681EmvUjGViePBN-GrsI=s76-c-k-c0x00ffffff-no-rj-mo",
