@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-25
 
+- **[How I'm Using My 2x Claude Usage Bonus](https://www.youtube.com/watch?v=vndWIXZtD1A)** — **Theo - t3.gg** · `Coding Vlogs` · Published 2026-12-25 00:46
+
+  The Claude team is giving everyone a 2x Usage run through the new year so lets break down how you can use it to maximize your work before it goes away.
+
+- **[Big ideas. Bold code. One Hackathon.](https://www.youtube.com/watch?v=u-2tlPqJRXc)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-25 00:42
+
+  Big ideas. Bold code. One Hackathon.
+
+- **[The “real” side of hackathons! 😴 Which side you are on? | @HackBriven](https://www.youtube.com/watch?v=OC1T_h8GXiU)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-24 16:42
+
+  The “real” side of hackathons! 😴 Which side you are on? \| @HackBriven.
+
 - **[How to Use AI Without Getting Worse](https://www.youtube.com/watch?v=6cARWwMAAYk)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-24 20:00
 
   When should you start using coding agents like Claude Code or Codex, and how do you avoid them making you worse? Only use them inside a git repo with tests already in place.
