@@ -8,6 +8,10 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-25
 
+- **[A day in the life of of fashion design student❤️..#bscfashiondesign #fashion](https://www.youtube.com/watch?v=2k8yp1TAdzY)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-25 00:37
+
+  A day in the life of of fashion design student❤️..
+
 - **[How I'm Using My 2x Claude Usage Bonus](https://www.youtube.com/watch?v=vndWIXZtD1A)** — **Theo - t3.gg** · `Coding Vlogs` · Published 2026-12-25 00:46
 
   The Claude team is giving everyone a 2x Usage run through the new year so lets break down how you can use it to maximize your work before it goes away.
