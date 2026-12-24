@@ -35,6 +35,7 @@
     autoplay: 'techtube:autoplay',
     postLikes: 'techtube:postLikes',
     postVotes: 'techtube:postVotes',
+    bannerDismissed: 'techtube_apk_banner_dismissed',
   });
 
   const FILTERS = [
@@ -1000,11 +1001,22 @@
       .join('');
   }
 
+  function renderApkBanner() {
+    if (!els.apkBanner) return;
+    const dismissed = readStoredFlag(STORAGE_KEYS.bannerDismissed, false);
+    const homeFeed = state.view === 'home'
+      && state.section === 'home'
+      && !state.query.trim()
+      && !state.channel;
+    els.apkBanner.classList.toggle('hidden', dismissed || !homeFeed);
+  }
+
   function renderHome({ animate = true } = {}) {
     renderHeaderCounts();
     renderSidebar();
     renderChips();
     renderFeedHeader();
+    renderApkBanner();
     renderShortsShelf({ animate });
     renderPostsShelf({ animate });
     renderGrid({ animate });
@@ -2078,6 +2090,15 @@
     els.watchLaterButton.addEventListener('click', () => handleNav('watchLater'));
     els.historyButton.addEventListener('click', () => handleNav('history'));
 
+    // Android app promo banner: dismiss persistently.
+    if (els.apkBannerDismiss) {
+      els.apkBannerDismiss.addEventListener('click', () => {
+        writeStorage(STORAGE_KEYS.bannerDismissed, '1');
+        renderApkBanner();
+        showToast('Android app banner dismissed');
+      });
+    }
+
     // Search: live filter, submit, clear, Escape.
     els.searchInput.addEventListener('input', () => {
       state.query = els.searchInput.value;
@@ -2384,6 +2405,7 @@
         STORAGE_KEYS.filter,
         STORAGE_KEYS.postLikes,
         STORAGE_KEYS.postVotes,
+        STORAGE_KEYS.bannerDismissed,
       ];
       if (event.key !== null && !libraryKeys.includes(event.key)) return;
       loadLocalState();
@@ -2425,6 +2447,8 @@
       guideExpanded: 'guide-expanded',
       guideMini: 'guide-mini',
       homeView: 'home-view',
+      apkBanner: 'apk-banner',
+      apkBannerDismiss: 'apk-banner-dismiss',
       filterBar: 'filter-bar',
       feedHeader: 'feed-header',
       feedTitle: 'feed-title',
