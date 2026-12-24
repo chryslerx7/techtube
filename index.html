@@ -60,6 +60,12 @@
         linear-gradient(135deg, #27272a 0%, #18181b 55%, #0f0f0f 100%);
     }
 
+    /* Keep the 9:16 Shorts card inside narrow phone viewports while preserving
+       its 78vh / 760px sizing on larger screens. */
+    @media (max-width: 639px) {
+      #shorts-player-card { height: min(78vh, calc((100vw - 6rem) * 16 / 9)); }
+    }
+
     @keyframes tt-card-in {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -152,6 +158,14 @@
             </button>
           </li>
           <li>
+            <button type="button" data-nav="shorts" class="flex h-10 w-full items-center gap-6 rounded-lg px-3 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-800/70">
+              <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" aria-hidden="true">
+                <rect x="6" y="2.5" width="12" height="19" rx="4" fill="#ff0000"></rect>
+                <path d="M10.4 8.5 15.4 12l-5 3.5v-7Z" fill="#fff"></path>
+              </svg><span class="truncate">Shorts</span>
+            </button>
+          </li>
+          <li>
             <button type="button" data-nav="history" class="flex h-10 w-full items-center gap-6 rounded-lg px-3 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-800/70">
               <i data-lucide="history" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">History</span>
             </button>
@@ -205,6 +219,12 @@
         <button type="button" data-nav="home" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-0.5 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
           <i data-lucide="home" class="h-5 w-5" aria-hidden="true"></i><span class="whitespace-nowrap">Home</span>
         </button>
+        <button type="button" data-nav="shorts" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-0.5 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true">
+            <rect x="6" y="2.5" width="12" height="19" rx="4" fill="#ff0000"></rect>
+            <path d="M10.4 8.5 15.4 12l-5 3.5v-7Z" fill="#fff"></path>
+          </svg><span class="whitespace-nowrap">Shorts</span>
+        </button>
         <button type="button" data-nav="history" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-0.5 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
           <i data-lucide="history" class="h-5 w-5" aria-hidden="true"></i><span class="whitespace-nowrap">History</span>
         </button>
@@ -242,6 +262,18 @@
           </div>
           <button id="feed-clear" type="button" class="hidden h-9 shrink-0 items-center gap-1.5 rounded-full bg-zinc-800 px-4 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-700" data-feed-action=""></button>
         </div>
+
+        <!-- Shorts shelf: vertical 9:16 cards filtered from type === 'short' -->
+        <section id="shorts-shelf" class="hidden px-6 pt-6" aria-label="Shorts">
+          <div class="mb-4 flex items-center gap-2">
+            <svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" aria-hidden="true">
+              <rect x="6" y="2.5" width="12" height="19" rx="4" fill="#ff0000"></rect>
+              <path d="M10.4 8.5 15.4 12l-5 3.5v-7Z" fill="#fff"></path>
+            </svg>
+            <h2 class="text-xl font-bold tracking-tight text-white">Shorts</h2>
+          </div>
+          <div id="shorts-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
+        </section>
 
         <!-- Responsive video grid -->
         <section id="video-grid" aria-label="Videos" aria-busy="true" class="grid w-full grid-cols-1 gap-x-4 gap-y-8 p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></section>
@@ -309,6 +341,61 @@
             </div>
             <div id="up-next-list" class="mt-2 flex flex-col gap-1"></div>
           </aside>
+        </div>
+      </section>
+      <!-- =================================================================
+           Dedicated Vertical 9:16 Shorts Player View
+           ================================================================= -->
+      <section id="shorts-view" class="hidden w-full px-4 pb-10 pt-4 sm:px-6" aria-label="Shorts">
+        <div id="shorts-stage" class="flex min-h-[calc(100vh-7.5rem)] w-full items-center justify-center">
+          <div class="relative flex items-center justify-center gap-2 sm:gap-4">
+            <!-- Vertical player card -->
+            <div id="shorts-player-card" class="relative h-[78vh] max-h-[760px] aspect-[9/16] rounded-2xl overflow-hidden bg-black shadow-2xl">
+              <div id="shorts-player-frame" class="absolute inset-0 h-full w-full"></div>
+              <div id="shorts-loading" class="pointer-events-none absolute inset-0 z-[5] hidden items-center justify-center bg-black">
+                <span class="h-8 w-8 animate-spin rounded-full border-2 border-zinc-800 border-t-white" aria-hidden="true"></span>
+              </div>
+              <div class="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent p-3">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-white/90">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" aria-hidden="true">
+                    <rect x="6" y="2.5" width="12" height="19" rx="4" fill="#ff0000"></rect>
+                    <path d="M10.4 8.5 15.4 12l-5 3.5v-7Z" fill="#fff"></path>
+                  </svg>Shorts
+                </span>
+                <span id="shorts-counter" class="rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium tabular-nums text-white backdrop-blur-sm"></span>
+              </div>
+            </div>
+
+            <!-- Vertical action rail beside the right edge -->
+            <div id="shorts-actions" class="flex shrink-0 flex-col items-center gap-3 sm:gap-4" aria-label="Shorts actions">
+              <button id="shorts-like" type="button" aria-pressed="false" class="group flex flex-col items-center gap-1.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-white/60"></button>
+              <button id="shorts-watch-later" type="button" aria-pressed="false" class="group flex flex-col items-center gap-1.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-white/60"></button>
+              <button id="shorts-share" type="button" class="group flex flex-col items-center gap-1.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-white/60"></button>
+              <a id="shorts-youtube-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center gap-1.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-white/60"></a>
+
+              <div class="mt-1 flex flex-col gap-2 border-t border-zinc-800 pt-3">
+                <button id="shorts-prev" type="button" aria-label="Previous Short" title="Previous Short (↑)" class="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-100 shadow-2xl shadow-black/60 transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-zinc-900/90">
+                  <i data-lucide="arrow-up" class="h-5 w-5" aria-hidden="true"></i>
+                </button>
+                <button id="shorts-next" type="button" aria-label="Next Short" title="Next Short (↓)" class="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-100 shadow-2xl shadow-black/60 transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-zinc-900/90">
+                  <i data-lucide="arrow-down" class="h-5 w-5" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty state when no Shorts exist yet -->
+        <div id="shorts-empty" class="hidden min-h-[60vh] w-full flex-col items-center justify-center px-4 text-center">
+          <div class="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-900">
+            <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" aria-hidden="true">
+              <rect x="6" y="2.5" width="12" height="19" rx="4" fill="#ff0000"></rect>
+              <path d="M10.4 8.5 15.4 12l-5 3.5v-7Z" fill="#fff"></path>
+            </svg>
+          </div>
+          <h2 class="mt-5 text-xl font-bold tracking-tight text-white">No Shorts yet</h2>
+          <p class="mt-2 max-w-md text-sm leading-relaxed text-zinc-400">Vertical Shorts will show up here as soon as they are curated. Check back soon!</p>
+          <button id="shorts-empty-home" type="button" class="mt-6 inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">Back to Home</button>
         </div>
       </section>
     </main>

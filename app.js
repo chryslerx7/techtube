@@ -70,6 +70,8 @@
     'inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
   const PILL_ON = 'bg-white text-zinc-950 hover:bg-zinc-200';
   const PILL_OFF = 'bg-zinc-800/80 text-zinc-100 hover:bg-zinc-700';
+  const SHORTS_ACTION_CLASS =
+    'group flex flex-col items-center gap-1.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-white/60';
 
   // ---------------------------------------------------------------------------
   // State & DOM references
@@ -79,7 +81,7 @@
     videos: [],
     status: 'loading', // 'loading' | 'ready' | 'error'
     errorMessage: '',
-    view: 'home', // 'home' | 'watch'
+    video: 'home', // 'home' | 'watch' | 'shorts'
     section: 'home', // 'home' | 'history' | 'watchLater' | 'liked'
     filter: 'all',
     channel: null,
@@ -89,11 +91,13 @@
     liked: new Set(),
     history: [],
     activeVideoId: null,
+    activeShortId: null,
     theater: false,
     autoplay: true,
     sidebarCollapsed: false,
     drawerOpen: false,
     loadingTimer: null,
+    shortsLoadingTimer: null,
     toastTimer: null,
   };
 
@@ -216,6 +220,16 @@
   function getEmbedUrl(video) {
     // Privacy-enhanced YouTube embed; `autoplay=1` unless Autoplay is switched off.
     return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}?autoplay=${state.autoplay ? '1' : '0'}`;
+  }
+
+  function getShortsEmbedUrl(video) {
+    // Privacy-enhanced vertical Shorts embed, looped over this single Short.
+    const id = encodeURIComponent(video.videoId);
+    return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&loop=1&playlist=${id}`;
+  }
+
+  function getShortYouTubeUrl(video) {
+    return `https://www.youtube.com/shorts/${encodeURIComponent(video.videoId)}`;
   }
 
   function refreshIcons() {
@@ -341,6 +355,7 @@
         addedAt: typeof entry.addedAt === 'string' ? entry.addedAt : '',
         thumbnail: isHttpUrl(entry.thumbnail) ? entry.thumbnail : defaultThumbnail(videoId),
         url: isHttpUrl(entry.url) ? entry.url : defaultWatchUrl(videoId),
+        type: entry.type === 'short' ? 'short' : 'video',
       });
     }
 
@@ -351,7 +366,7 @@
     state.status = 'loading';
     state.errorMessage = '';
     state.videos = [];
-    if (state.view !== 'watch') renderHome({ animate: false });
+    if (state.view === 'home') renderHome({ animate: false });
 
     try {
       const response = await fetch(DATA_URL, {
@@ -380,31 +395,46 @@
   // Derived video lists
   // ---------------------------------------------------------------------------
 
+  function getShorts() {
+    return state.videos.filter((video) => video.type === 'short');
+  }
+
+  function getVisibleShorts() {
+    return getShorts().filter((video) => {
+      if (state.filter === 'all') return true;
+      if (state.filter === 'unwatched') return !state.watched.has(video.videoId);
+      return video.category === state.filter;
+    });
+  }
+
   function getVisibleVideos() {
     const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    // Main feed/grid only contains standard horizontal videos; Shorts live on
+    // their own shelf and in the dedicated 9:16 player.
+    const standardVideos = state.videos.filter((video) => video.type !== 'short');
 
-    // A search query searches the whole library, YouTube-style.
+    // A search query searches the whole standard library, YouTube-style.
     if (tokens.length > 0) {
-      return state.videos.filter((video) => {
+      return standardVideos.filter((video) => {
         const haystack = `${video.title}\n${video.channel}\n${video.category}\n${video.summary}`.toLowerCase();
         return tokens.every((token) => haystack.includes(token));
       });
     }
 
     if (state.section === 'history') {
-      return state.history.map(findVideo).filter(Boolean);
+      return state.history.map(findVideo).filter((video) => video && video.type !== 'short');
     }
     if (state.section === 'watchLater') {
-      return state.videos.filter((video) => state.watchLater.has(video.videoId));
+      return standardVideos.filter((video) => state.watchLater.has(video.videoId));
     }
     if (state.section === 'liked') {
-      return state.videos.filter((video) => state.liked.has(video.videoId));
+      return standardVideos.filter((video) => state.liked.has(video.videoId));
     }
     if (state.channel) {
-      return state.videos.filter((video) => video.channel === state.channel);
+      return standardVideos.filter((video) => video.channel === state.channel);
     }
 
-    return state.videos.filter((video) => {
+    return standardVideos.filter((video) => {
       if (state.filter === 'all') return true;
       if (state.filter === 'unwatched') return !state.watched.has(video.videoId);
       return video.category === state.filter;
@@ -434,7 +464,9 @@
     // Active guide item: nothing is highlighted while watching a video.
     let activeNav = '';
     let activeTopic = '';
-    if (atFeed) {
+    if (state.view === 'shorts') {
+      activeNav = 'shorts';
+    } else if (atFeed) {
       if (state.section !== 'home') activeNav = state.section;
       else if (state.filter === 'all' || state.filter === 'unwatched') activeNav = 'home';
       else activeTopic = state.filter;
@@ -758,6 +790,60 @@
       </article>`;
   }
 
+  function renderShortCard(short, index, animate) {
+    const id = escapeHtml(short.videoId);
+    const title = escapeHtml(short.title);
+    const channel = escapeHtml(short.channel);
+    const animationClass = animate ? ' video-card' : '';
+    const animationStyle = animate ? ` style="animation-delay: ${Math.min(index, 9) * 30}ms"` : '';
+
+    return `
+      <article
+        class="group/short relative aspect-[9/16] rounded-xl overflow-hidden bg-zinc-900 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/70${animationClass}"
+        ${animationStyle}
+        tabindex="0"
+        role="link"
+        data-short-id="${id}"
+        aria-label="Play Short: ${title} — ${channel}"
+      >
+        <img
+          src="${escapeHtml(short.thumbnail)}"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          data-fallback="${escapeHtml(getThumbnailFallback(short.thumbnail, short.videoId))}"
+          class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover/short:scale-105"
+        />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] p-3">
+          <h3 class="line-clamp-2 text-sm font-bold leading-snug text-white drop-shadow">${title}</h3>
+          <p class="mt-1 truncate text-xs font-medium text-zinc-300">${channel}</p>
+        </div>
+      </article>`;
+  }
+
+  function renderShortsShelf({ animate = true } = {}) {
+    if (!els.shortsShelf || !els.shortsGrid) return;
+    const searchActive = state.query.trim().length > 0;
+    const shorts = getVisibleShorts();
+    const show = state.view === 'home'
+      && state.status === 'ready'
+      && state.section === 'home'
+      && !searchActive
+      && !state.channel
+      && shorts.length > 0;
+
+    els.shortsShelf.classList.toggle('hidden', !show);
+    if (!show) {
+      els.shortsGrid.replaceChildren();
+      return;
+    }
+    els.shortsGrid.innerHTML = shorts
+      .map((short, index) => renderShortCard(short, index, animate))
+      .join('');
+  }
+
   function renderGrid({ animate = true } = {}) {
     const grid = els.videoGrid;
     if (!grid) return;
@@ -791,6 +877,7 @@
     renderSidebar();
     renderChips();
     renderFeedHeader();
+    renderShortsShelf({ animate });
     renderGrid({ animate });
     refreshIcons();
   }
@@ -943,6 +1030,186 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Rendering: dedicated 9:16 Shorts player, actions & navigation
+  // ---------------------------------------------------------------------------
+
+  function showShortsLoading() {
+    setVisible(els.shortsLoading, true, 'flex');
+    if (state.shortsLoadingTimer) window.clearTimeout(state.shortsLoadingTimer);
+    state.shortsLoadingTimer = window.setTimeout(hideShortsLoading, 6000);
+  }
+
+  function hideShortsLoading() {
+    if (state.shortsLoadingTimer) {
+      window.clearTimeout(state.shortsLoadingTimer);
+      state.shortsLoadingTimer = null;
+    }
+    setVisible(els.shortsLoading, false, 'flex');
+  }
+
+  function destroyShortsPlayer() {
+    hideShortsLoading();
+    els.shortsPlayerFrame.querySelectorAll('iframe').forEach((iframe) => {
+      iframe.src = 'about:blank';
+      iframe.remove();
+    });
+    els.shortsPlayerFrame.replaceChildren();
+  }
+
+  function mountShortsPlayer(short) {
+    destroyShortsPlayer();
+
+    const iframe = document.createElement('iframe');
+    iframe.src = getShortsEmbedUrl(short);
+    iframe.title = short.title;
+    iframe.className = 'absolute inset-0 h-full w-full border-0';
+    iframe.setAttribute('frameborder', '0');
+    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen');
+    iframe.setAttribute('allowfullscreen', '');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.dataset.videoId = short.videoId;
+
+    showShortsLoading();
+    iframe.addEventListener('load', () => {
+      if (els.shortsPlayerFrame.contains(iframe)) hideShortsLoading();
+    }, { once: true });
+    els.shortsPlayerFrame.appendChild(iframe);
+  }
+
+  function shortsActionInner({ icon, label, active = false, fill = false, iconClass = '' }) {
+    return `
+      <span class="flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition-colors ${active ? 'bg-white text-zinc-950' : 'bg-zinc-800/90 text-white group-hover:bg-zinc-700'}">
+        <i data-lucide="${icon}" class="h-5 w-5 ${fill ? 'fill-current' : ''} ${iconClass}" aria-hidden="true"></i>
+      </span>
+      <span class="text-xs font-medium ${active ? 'text-white' : 'text-zinc-300'}">${label}</span>`;
+  }
+
+  function updateShortsActions(short) {
+    if (!short) return;
+    const liked = state.liked.has(short.videoId);
+    const saved = state.watchLater.has(short.videoId);
+
+    els.shortsLike.className = SHORTS_ACTION_CLASS;
+    els.shortsLike.setAttribute('aria-pressed', String(liked));
+    els.shortsLike.setAttribute('aria-label', liked ? 'Liked — remove from Liked videos' : 'Like this Short');
+    els.shortsLike.title = liked ? 'Remove from Liked videos' : 'Like';
+    els.shortsLike.innerHTML = shortsActionInner({
+      icon: 'thumbs-up',
+      label: liked ? 'Liked' : 'Like',
+      active: liked,
+      fill: liked,
+    });
+
+    els.shortsWatchLater.className = SHORTS_ACTION_CLASS;
+    els.shortsWatchLater.setAttribute('aria-pressed', String(saved));
+    els.shortsWatchLater.setAttribute('aria-label', saved ? 'Remove from Watch Later' : 'Save to Watch Later');
+    els.shortsWatchLater.title = saved ? 'Remove from Watch Later' : 'Watch Later';
+    els.shortsWatchLater.innerHTML = shortsActionInner({
+      icon: saved ? 'check' : 'clock',
+      label: saved ? 'Saved' : 'Watch Later',
+      active: saved,
+      fill: saved,
+    });
+
+    els.shortsShare.className = SHORTS_ACTION_CLASS;
+    els.shortsShare.setAttribute('aria-label', 'Share this Short');
+    els.shortsShare.title = 'Copy link to this Short';
+    els.shortsShare.innerHTML = shortsActionInner({ icon: 'share-2', label: 'Share' });
+
+    els.shortsYoutubeLink.className = SHORTS_ACTION_CLASS;
+    els.shortsYoutubeLink.href = getShortYouTubeUrl(short);
+    els.shortsYoutubeLink.setAttribute('aria-label', `Open “${short.title}” on YouTube (opens in a new tab)`);
+    els.shortsYoutubeLink.title = 'Open on YouTube';
+    els.shortsYoutubeLink.innerHTML = shortsActionInner({
+      icon: 'youtube',
+      label: 'YouTube',
+      iconClass: 'text-red-500',
+    });
+
+    refreshIcons();
+  }
+
+  function updateShortsNav(short) {
+    const shorts = getShorts();
+    const count = shorts.length;
+    const index = short ? shorts.findIndex((item) => item.videoId === short.videoId) : -1;
+    els.shortsCounter.textContent = count > 0 ? `${Math.max(0, index) + 1} / ${count}` : '';
+    const single = count <= 1;
+    els.shortsPrev.disabled = single;
+    els.shortsNext.disabled = single;
+    els.shortsPrev.title = single ? 'No other Shorts yet' : 'Previous Short (↑)';
+    els.shortsNext.title = single ? 'No other Shorts yet' : 'Next Short (↓)';
+  }
+
+  function stepShort(direction) {
+    const shorts = getShorts();
+    if (shorts.length <= 1) return;
+    const currentIndex = shorts.findIndex((item) => item.videoId === state.activeShortId);
+    const nextIndex = (currentIndex + direction + shorts.length) % shorts.length;
+    navigateToShorts(shorts[nextIndex].videoId);
+  }
+
+  function showShorts(short) {
+    const alreadyPlaying = state.view === 'shorts'
+      && state.activeShortId === short.videoId
+      && Boolean(els.shortsPlayerFrame.querySelector('iframe'));
+    if (state.drawerOpen) {
+      state.drawerOpen = false;
+      applySidebarState();
+    }
+    if (alreadyPlaying) return;
+
+    state.view = 'shorts';
+    state.activeVideoId = null;
+    state.activeShortId = short.videoId;
+    closeAllMenus();
+
+    // Stop the Watch page player and any previous Short before mounting.
+    destroyPlayer();
+    destroyShortsPlayer();
+
+    els.homeView.classList.add('hidden');
+    els.watchView.classList.add('hidden');
+    els.shortsView.classList.remove('hidden');
+    setVisible(els.shortsStage, true, 'flex');
+    setVisible(els.shortsEmpty, false, 'flex');
+    document.title = `${short.title} - Shorts - TechTube`;
+
+    mountShortsPlayer(short);
+    updateShortsActions(short);
+    updateShortsNav(short);
+    renderSidebar();
+    renderHeaderCounts();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function showShortsEmpty() {
+    state.view = 'shorts';
+    state.activeVideoId = null;
+    state.activeShortId = null;
+    closeAllMenus();
+    if (state.drawerOpen) {
+      state.drawerOpen = false;
+      applySidebarState();
+    }
+
+    destroyPlayer();
+    destroyShortsPlayer();
+
+    els.homeView.classList.add('hidden');
+    els.watchView.classList.add('hidden');
+    els.shortsView.classList.remove('hidden');
+    setVisible(els.shortsStage, false, 'flex');
+    setVisible(els.shortsEmpty, true, 'flex');
+    els.shortsCounter.textContent = '';
+    document.title = 'Shorts - TechTube';
+
+    renderSidebar();
+    renderHeaderCounts();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  // ---------------------------------------------------------------------------
   // Toast, clipboard & library actions
   // ---------------------------------------------------------------------------
 
@@ -985,8 +1252,19 @@
     return url.toString();
   }
 
+  function getShortsShareUrl(videoId) {
+    const url = new URL(window.location.href);
+    url.hash = `shorts?v=${videoId}`;
+    return url.toString();
+  }
+
   async function copyVideoLink(videoId) {
     const ok = await copyText(getShareUrl(videoId));
+    showToast(ok ? 'Link copied to clipboard' : 'Could not copy link');
+  }
+
+  async function copyShortLink(videoId) {
+    const ok = await copyText(getShortsShareUrl(videoId));
     showToast(ok ? 'Link copied to clipboard' : 'Could not copy link');
   }
 
@@ -1001,6 +1279,9 @@
     if (state.view === 'watch') {
       const video = findVideo(state.activeVideoId);
       if (video) updateWatchActions(video);
+    } else if (state.view === 'shorts') {
+      const short = findVideo(state.activeShortId);
+      if (short) updateShortsActions(short);
     } else {
       renderHome({ animate: false });
     }
@@ -1043,8 +1324,11 @@
 
   function parseRoute() {
     const hash = window.location.hash || '';
-    const match = /^#watch\?(?:.*&)?v=([A-Za-z0-9_-]{11})(?:&.*)?$/.exec(hash);
-    return match ? { view: 'watch', videoId: match[1] } : { view: 'home' };
+    const watchMatch = /^#watch\?(?:.*&)?v=([A-Za-z0-9_-]{11})(?:&.*)?$/.exec(hash);
+    if (watchMatch) return { view: 'watch', videoId: watchMatch[1] };
+    const shortsMatch = /^#shorts(?:\?(?:.*&)?v=([A-Za-z0-9_-]{11})(?:&.*)?)?$/.exec(hash);
+    if (shortsMatch) return { view: 'shorts', videoId: shortsMatch[1] || null };
+    return { view: 'home' };
   }
 
   function showWatch(video) {
@@ -1053,8 +1337,12 @@
       && Boolean(els.playerFrame.querySelector('iframe'));
     if (alreadyPlaying) return;
 
+    // Leaving Shorts stops the vertical player immediately.
+    destroyShortsPlayer();
+
     state.view = 'watch';
     state.activeVideoId = video.videoId;
+    state.activeShortId = null;
     closeAllMenus();
     if (state.drawerOpen) {
       state.drawerOpen = false;
@@ -1062,6 +1350,7 @@
     }
 
     els.homeView.classList.add('hidden');
+    els.shortsView.classList.add('hidden');
     els.watchView.classList.remove('hidden');
     document.title = `${video.title} - TechTube`;
 
@@ -1077,13 +1366,16 @@
   function showHome() {
     state.view = 'home';
     state.activeVideoId = null;
+    state.activeShortId = null;
     state.drawerOpen = false;
 
-    // Leaving the watch page stops playback immediately.
+    // Leaving the Watch page or Shorts stops playback immediately.
     destroyPlayer();
+    destroyShortsPlayer();
     closeAllMenus();
 
     els.watchView.classList.add('hidden');
+    els.shortsView.classList.add('hidden');
     els.homeView.classList.remove('hidden');
     document.title = 'TechTube';
 
@@ -1102,6 +1394,20 @@
     window.location.hash = target;
   }
 
+  function navigateToShorts(videoId) {
+    const shorts = getShorts();
+    const target = shorts.length === 0
+      ? '#shorts'
+      : `#shorts?v=${(shorts.find((short) => short.videoId === videoId) || shorts[0]).videoId}`;
+    const url = `${window.location.pathname}${window.location.search}${target}`;
+    if (window.location.hash === target) {
+      handleRoute();
+      return;
+    }
+    window.history.pushState(null, '', url);
+    handleRoute();
+  }
+
   function navigateHome() {
     if (window.location.hash) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
@@ -1118,6 +1424,22 @@
         showWatch(video);
         return;
       }
+    } else if (route.view === 'shorts') {
+      const shorts = getShorts();
+      if (shorts.length === 0) {
+        showShortsEmpty();
+        return;
+      }
+      const short = (route.videoId && shorts.find((item) => item.videoId === route.videoId)) || shorts[0];
+      if (route.videoId !== short.videoId) {
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${window.location.search}#shorts?v=${short.videoId}`,
+        );
+      }
+      showShorts(short);
+      return;
     }
     // Unknown, malformed, or legacy hash: fall back to the feed cleanly.
     if (window.location.hash) {
@@ -1137,7 +1459,7 @@
     clearSearchInput();
     persistSection();
     persistFilter();
-    if (state.view === 'watch') {
+    if (state.view !== 'home') {
       navigateHome();
       return;
     }
@@ -1151,6 +1473,10 @@
       goToHomeSection();
       return;
     }
+    if (section === 'shorts') {
+      navigateToShorts();
+      return;
+    }
     if (!SECTIONS.includes(section)) return;
     state.section = section;
     state.channel = null;
@@ -1158,7 +1484,7 @@
     clearSearchInput();
     persistSection();
     persistFilter();
-    if (state.view === 'watch') {
+    if (state.view !== 'home') {
       navigateHome();
       return;
     }
@@ -1176,7 +1502,7 @@
     clearSearchInput();
     persistSection();
     persistFilter();
-    if (state.view === 'watch') {
+    if (state.view !== 'home') {
       navigateHome();
       return;
     }
@@ -1192,7 +1518,7 @@
     clearSearchInput();
     persistSection();
     persistFilter();
-    if (state.view === 'watch') {
+    if (state.view !== 'home') {
       navigateHome();
       return;
     }
@@ -1226,7 +1552,7 @@
         break;
       case 'clear-search':
         clearSearchInput();
-        if (state.view === 'watch') navigateHome();
+        if (state.view !== 'home') navigateHome();
         else renderHome({ animate: false });
         break;
       case 'clear-filters':
@@ -1352,7 +1678,7 @@
     els.searchInput.addEventListener('input', () => {
       state.query = els.searchInput.value;
       syncSearchUi();
-      if (state.view === 'watch') {
+      if (state.view !== 'home') {
         if (!state.query.trim()) return;
         window.history.pushState(null, '', window.location.pathname + window.location.search);
         showHome();
@@ -1377,14 +1703,14 @@
       event.preventDefault();
       state.query = els.searchInput.value;
       syncSearchUi();
-      if (state.view === 'watch') navigateHome();
+      if (state.view !== 'home') navigateHome();
       else renderHome({ animate: false });
       els.searchInput.blur();
     });
 
     els.searchClear.addEventListener('click', () => {
       clearSearchInput();
-      if (state.view === 'watch') {
+      if (state.view !== 'home') {
         navigateHome();
       } else {
         renderHome({ animate: false });
@@ -1469,6 +1795,40 @@
       navigateToWatch(card.dataset.videoId);
     });
 
+    // Home Shorts shelf: open a Short in the dedicated vertical player.
+    els.shortsShelf.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const card = event.target.closest('[data-short-id]');
+      if (card) navigateToShorts(card.dataset.shortId);
+    });
+
+    els.shortsShelf.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const card = target.closest('[data-short-id]');
+      if (!card || target !== card) return;
+      event.preventDefault();
+      navigateToShorts(card.dataset.shortId);
+    });
+
+    // Dedicated Shorts player actions + up/down navigation.
+    els.shortsLike.addEventListener('click', () => {
+      if (state.activeShortId) toggleLiked(state.activeShortId);
+    });
+
+    els.shortsWatchLater.addEventListener('click', () => {
+      if (state.activeShortId) toggleWatchLater(state.activeShortId);
+    });
+
+    els.shortsShare.addEventListener('click', () => {
+      if (state.activeShortId) copyShortLink(state.activeShortId);
+    });
+
+    els.shortsPrev.addEventListener('click', () => stepShort(-1));
+    els.shortsNext.addEventListener('click', () => stepShort(1));
+    els.shortsEmptyHome.addEventListener('click', goToHomeSection);
+
     // Watch page controls.
     els.theaterToggle.addEventListener('click', () => {
       state.theater = !state.theater;
@@ -1534,8 +1894,16 @@
       if (image.parentElement) image.parentElement.classList.add('thumb-fallback');
     }, true);
 
-    // Keyboard shortcuts: "/" focuses search, Escape closes menus / drawer.
+    // Keyboard shortcuts: Shorts ↑/↓, "/" focuses search, Escape closes menus / drawer.
     document.addEventListener('keydown', (event) => {
+      if (state.view === 'shorts' && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (isEditableTarget(event.target)) return;
+        event.preventDefault();
+        stepShort(event.key === 'ArrowUp' ? -1 : 1);
+        return;
+      }
+
       if (event.key === 'Escape') {
         const hadMenu = Boolean(document.querySelector('[data-menu]:not(.hidden)'));
         closeAllMenus();
@@ -1588,6 +1956,11 @@
         if (video) updateWatchActions(video);
         renderSidebar();
         renderHeaderCounts();
+      } else if (state.view === 'shorts') {
+        const short = findVideo(state.activeShortId);
+        if (short) updateShortsActions(short);
+        renderSidebar();
+        renderHeaderCounts();
       } else {
         renderHome({ animate: false });
       }
@@ -1620,7 +1993,22 @@
       feedSubtitle: 'feed-subtitle',
       feedClear: 'feed-clear',
       videoGrid: 'video-grid',
+      shortsShelf: 'shorts-shelf',
+      shortsGrid: 'shorts-grid',
       watchView: 'watch-view',
+      shortsView: 'shorts-view',
+      shortsStage: 'shorts-stage',
+      shortsPlayerFrame: 'shorts-player-frame',
+      shortsLoading: 'shorts-loading',
+      shortsCounter: 'shorts-counter',
+      shortsEmpty: 'shorts-empty',
+      shortsEmptyHome: 'shorts-empty-home',
+      shortsLike: 'shorts-like',
+      shortsWatchLater: 'shorts-watch-later',
+      shortsShare: 'shorts-share',
+      shortsYoutubeLink: 'shorts-youtube-link',
+      shortsPrev: 'shorts-prev',
+      shortsNext: 'shorts-next',
       watchLayout: 'watch-layout',
       playerFrame: 'player-frame',
       playerLoading: 'player-loading',
