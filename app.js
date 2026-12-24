@@ -1145,7 +1145,7 @@
     const clampClass = isLong && !expanded ? ' line-clamp-4' : '';
 
     return `
-      <article class="flex flex-col justify-between rounded-2xl border border-zinc-800/90 bg-[#161616] p-4${animationClass}"${animationStyle} data-post-id="${id}">
+      <article class="flex w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-zinc-800/90 bg-[#161616] p-4 sm:w-[360px]${animationClass}"${animationStyle} data-post-id="${id}">
         <div class="min-w-0">
           <header class="flex items-start gap-3">
             <span class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold ${getAvatarClasses(post.author)}" aria-hidden="true">
