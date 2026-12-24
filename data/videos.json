@@ -1,5 +1,42 @@
 [
   {
+    "videoId": "5CU9ZhmDkJQ",
+    "title": "Build Something Tonight. I'm Building Too 💻 | 1 Hour Vibe Coding With Me",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-25T00:00:00.000Z",
+    "thumbnail": "https://i.ytimg.com/vi/5CU9ZhmDkJQ/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=5CU9ZhmDkJQ",
+    "summary": "Build Something Tonight. I'm Building Too 💻 | 1 Hour Vibe Coding With Me.",
+    "category": "Coding Vlogs",
+    "type": "short",
+    "addedAt": "2026-12-25T01:00:00.000Z"
+  },
+  {
+    "videoId": "pKn1pVLMif4",
+    "title": "I Built 4 Apps & Games With AI — 105,000+ Lines of Code! How Many Days? 🤯 #vibecoding",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-24T22:00:00.000Z",
+    "thumbnail": "https://i.ytimg.com/vi/pKn1pVLMif4/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=pKn1pVLMif4",
+    "summary": "I Built 4 Apps & Games With AI — 105,000+ Lines of Code! How Many Days? 🤯.",
+    "category": "Project Builds",
+    "type": "short",
+    "addedAt": "2026-12-25T01:00:00.000Z"
+  },
+  {
+    "videoId": "ZoR0KEoWQeU",
+    "title": "[GHW Beginners Week] Technical Stream",
+    "channel": "Major League Hacking",
+    "publishedAt": "2026-12-23T17:18:07+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/ZoR0KEoWQeU/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=ZoR0KEoWQeU",
+    "summary": "Spend a week hacking with the MLH community at GHW Beginners Week!",
+    "category": "Hackathons",
+    "type": "video",
+    "addedAt": "2026-12-25T01:00:00.000Z",
+    "channelId": "UCBYaqTVeO-oQW2AlmZVj-Fg"
+  },
+  {
     "videoId": "Uq7dsKzw2zE",
     "title": "how to actually land a job",
     "channel": "NetworkChuck",

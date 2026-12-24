@@ -2,10 +2,12 @@
 'use strict';
 
 /**
- * TechTube Phase 1 — zero-backend YouTube RSS curator.
+ * TechTube Phase 1 — zero-backend YouTube RSS + Search curator.
  *
- * Fetches public YouTube Atom feeds, classifies new videos, enforces an
- * Asia/Manila daily cap, writes data/videos.json, and regenerates README.md.
+ * Fetches public YouTube Atom feeds and YouTube search results (no API key),
+ * discovers videos, Shorts, and channels in the TechTube niche, classifies
+ * new videos, enforces an Asia/Manila daily cap, writes data/videos.json,
+ * updates data/posts.json from channel /posts tabs, and regenerates README.md.
  * Uses only Node.js 24 built-ins: no dependencies, API keys, or backend.
  */
 
@@ -19,9 +21,12 @@ const README_FILE = path.join(ROOT_DIR, 'README.md');
 
 const TIME_ZONE = 'Asia/Manila';
 const DAILY_CAP = 10;
-const MAX_NEW_PER_RUN = 2;
-const MAX_NEW_PER_TYPE_PER_RUN = 1;
+const MAX_NEW_PER_RUN = 3;
+const MAX_NEW_PER_TYPE_PER_RUN = 2;
 const POSTS_PER_RUN = 3;
+const POSTS_CHANNELS_PER_RUN = 3;
+const SEARCH_QUERIES_PER_RUN = 3;
+const SEARCH_URL_SP = 'CAI%253D';
 const FETCH_TIMEOUT_MS = 20_000;
 const MAX_FETCH_ATTEMPTS = 2;
 const SUMMARY_MAX_LENGTH = 260;
@@ -30,6 +35,20 @@ const YOUTUBE_POSTS_HEADERS = Object.freeze({
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   'Accept-Language': 'en-US,en;q=0.9',
 });
+
+/**
+ * Dynamic discovery queries. A rotating slice is fetched from YouTube search
+ * on each run (no API key) to find new videos, Shorts, and channels in the
+ * TechTube niche.
+ */
+const SEARCH_QUERIES = Object.freeze([
+  'hackathon vlog',
+  'a day in the life of a CS student',
+  'a day in the life of an IT student',
+  'a day in the life of a software engineer',
+  'coding vlog project build',
+  'computer science student Philippines vlog',
+]);
 
 /**
  * Curated channels, focused on CS/IT student life, hackathons, and coding
@@ -225,7 +244,7 @@ function cleanTitle(rawTitle, fallback = 'Untitled video') {
  * @param {string} xml Raw XML response body.
  * @param {string} channelName Curated display name for the channel.
  */
-function parseAtomFeed(xml, channelName = '') {
+function parseAtomFeed(xml, channelName = '', channelId = '') {
   if (typeof xml !== 'string' || !xml.trim()) {
     return [];
   }
@@ -259,14 +278,18 @@ function parseAtomFeed(xml, channelName = '') {
       continue;
     }
 
-    items.push({
+    const item = {
       videoId,
       title,
       channel,
       publishedAt,
       description,
       type: isShort ? 'short' : 'video',
-    });
+    };
+    if (typeof channelId === 'string' && channelId.trim()) {
+      item.channelId = channelId.trim();
+    }
+    items.push(item);
   }
 
   return items;
@@ -499,7 +522,7 @@ function createVideoUrl(videoId) {
 }
 
 function buildVideo(item, addedAt) {
-  return {
+  const video = {
     videoId: item.videoId,
     title: cleanTitle(item.title),
     channel: item.channel,
@@ -511,6 +534,10 @@ function buildVideo(item, addedAt) {
     type: item.type === 'short' ? 'short' : 'video',
     addedAt,
   };
+  if (typeof item.channelId === 'string' && item.channelId.trim()) {
+    video.channelId = item.channelId.trim();
+  }
+  return video;
 }
 
 // ---------------------------------------------------------------------------
@@ -605,7 +632,7 @@ async function fetchChannelFeed(channel, { fetchImpl = globalThis.fetch, attempt
       }
 
       const xml = await response.text();
-      const items = parseAtomFeed(xml, channel.name);
+      const items = parseAtomFeed(xml, channel.name, channel.id);
       if (items.length === 0) {
         throw new Error('feed contained no usable video entries');
       }
@@ -635,6 +662,425 @@ async function fetchAllFeeds(channels = CHANNELS, options = {}) {
   });
 
   return { items, failures };
+}
+
+// ---------------------------------------------------------------------------
+// Dynamic discovery via YouTube search (zero API key)
+// ---------------------------------------------------------------------------
+
+function searchUrlFor(query) {
+  const normalized = String(query ?? '').trim();
+  if (!normalized) {
+    throw new Error('Missing YouTube search query');
+  }
+  return `https://youtube.com/results?search_query=${encodeURIComponent(normalized)}&sp=${SEARCH_URL_SP}`;
+}
+
+function isValidChannelId(value) {
+  return typeof value === 'string' && /^UC[A-Za-z0-9_-]+$/.test(value.trim());
+}
+
+function findBrowseChannelId(node, depth = 0) {
+  if (!node || typeof node !== 'object' || depth > 10) {
+    return '';
+  }
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const found = findBrowseChannelId(item, depth + 1);
+      if (found) return found;
+    }
+    return '';
+  }
+  const browseId = node.browseEndpoint?.browseId;
+  if (isValidChannelId(browseId)) {
+    return browseId.trim();
+  }
+  for (const value of Object.values(node)) {
+    const found = findBrowseChannelId(value, depth + 1);
+    if (found) return found;
+  }
+  return '';
+}
+
+function isShortVideoRenderer(renderer) {
+  const url = renderer?.navigationEndpoint?.commandMetadata?.webCommandMetadata?.url
+    || renderer?.commandMetadata?.webCommandMetadata?.url
+    || renderer?.canonicalBaseUrl
+    || renderer?.url;
+  if (typeof url === 'string' && /\/shorts\//i.test(url)) {
+    return true;
+  }
+  const overlays = renderer?.thumbnailOverlays;
+  if (Array.isArray(overlays)) {
+    for (const overlay of overlays) {
+      const style = overlay?.thumbnailOverlayTimeStatusRenderer?.style;
+      if (typeof style === 'string' && style.toUpperCase() === 'SHORTS') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function extractSearchSnippet(renderer) {
+  const parts = [];
+  if (Array.isArray(renderer?.detailedMetadataSnippets)) {
+    for (const snippet of renderer.detailedMetadataSnippets) {
+      const text = normalizeWhitespace(extractText(snippet?.snippetText || snippet));
+      if (text) parts.push(text);
+    }
+  }
+  if (parts.length === 0 && renderer?.descriptionSnippet) {
+    const text = normalizeWhitespace(extractText(renderer.descriptionSnippet));
+    if (text) parts.push(text);
+  }
+  return parts.join(' ');
+}
+
+function approximatePublishedAt(publishedText, now) {
+  const base = toValidDate(now) || new Date();
+  const ageMs = relativeAgeMs(publishedText);
+  if (!Number.isFinite(ageMs)) {
+    return base.toISOString();
+  }
+  return new Date(base.getTime() - ageMs).toISOString();
+}
+
+function finalizeSearchItem({
+  videoId,
+  title,
+  channel,
+  channelId,
+  description,
+  publishedAt,
+  type,
+  query,
+}) {
+  return {
+    videoId,
+    title,
+    channel,
+    channelId,
+    thumbnail: createThumbnailUrl(videoId),
+    url: createVideoUrl(videoId),
+    summary: cleanSummary(description, title),
+    description,
+    category: classifyVideo(title, description),
+    publishedAt,
+    type,
+    query,
+  };
+}
+
+function mapSearchVideoRenderer(renderer, now, query) {
+  if (!renderer || typeof renderer !== 'object') {
+    return null;
+  }
+  const videoId = typeof renderer.videoId === 'string' ? renderer.videoId.trim() : '';
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    return null;
+  }
+  const title = cleanTitle(extractText(renderer.title));
+  if (!title || title === 'Untitled video') {
+    return null;
+  }
+  const channel = normalizeWhitespace(
+    extractText(renderer.ownerText)
+      || extractText(renderer.longBylineText)
+      || extractText(renderer.shortBylineText)
+      || 'YouTube',
+  );
+  const channelId =
+    findBrowseChannelId(renderer.ownerText)
+    || findBrowseChannelId(renderer.longBylineText)
+    || findBrowseChannelId(renderer.shortBylineText);
+  const publishedTimeText = extractText(renderer.publishedTimeText);
+  const description = extractSearchSnippet(renderer);
+  const isShort = isShortVideoRenderer(renderer);
+
+  return finalizeSearchItem({
+    videoId,
+    title,
+    channel,
+    channelId,
+    description,
+    publishedAt: approximatePublishedAt(publishedTimeText, now),
+    type: isShort ? 'short' : 'video',
+    query,
+  });
+}
+
+function mapSearchReelItemRenderer(renderer, now, query) {
+  if (!renderer || typeof renderer !== 'object') {
+    return null;
+  }
+  const videoId = String(
+    renderer.videoId
+      || renderer.navigationEndpoint?.reelWatchEndpoint?.videoId
+      || '',
+  ).trim();
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    return null;
+  }
+  const titleText = extractText(renderer.headline) || extractText(renderer.title);
+  const title = cleanTitle(titleText);
+  if (!title || title === 'Untitled video') {
+    return null;
+  }
+  const channel = normalizeWhitespace(
+    extractText(renderer.ownerText)
+      || extractText(renderer.longBylineText)
+      || extractText(renderer.shortBylineText)
+      || 'YouTube Shorts',
+  );
+  const channelId =
+    findBrowseChannelId(renderer.ownerText)
+    || findBrowseChannelId(renderer.longBylineText)
+    || findBrowseChannelId(renderer.shortBylineText);
+
+  return finalizeSearchItem({
+    videoId,
+    title,
+    channel,
+    channelId,
+    description: extractSearchSnippet(renderer),
+    publishedAt: approximatePublishedAt(
+      extractText(renderer.publishedTimeText) || extractText(renderer.viewCountText),
+      now,
+    ),
+    type: 'short',
+    query,
+  });
+}
+
+function mapSearchShortsLockup(lockup, now, query) {
+  if (!lockup || typeof lockup !== 'object') {
+    return null;
+  }
+  const command = lockup.onTap?.innertubeCommand;
+  const shortUrl = command?.commandMetadata?.webCommandMetadata?.url;
+  let videoId = String(command?.reelWatchEndpoint?.videoId || '').trim();
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId) && typeof shortUrl === 'string') {
+    const match = /\/shorts\/([A-Za-z0-9_-]{11})/.exec(shortUrl);
+    if (match) videoId = match[1];
+  }
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    const match = /shorts-shelf-item-([A-Za-z0-9_-]{11})/.exec(String(lockup.entityId || ''));
+    if (match) videoId = match[1];
+  }
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    return null;
+  }
+  const rawTitle =
+    extractText(lockup.overlayMetadata?.primaryText)
+    || extractText(lockup.title)
+    || '';
+  const title = cleanTitle(rawTitle);
+  if (!title || title === 'Untitled video') {
+    return null;
+  }
+
+  return finalizeSearchItem({
+    videoId,
+    title,
+    channel: 'YouTube Shorts',
+    channelId: '',
+    description: '',
+    publishedAt: approximatePublishedAt(lockup.accessibilityText || '', now),
+    type: 'short',
+    query,
+  });
+}
+
+function collectSearchRenderers(node, results, depth = 0) {
+  if (!node || typeof node !== 'object' || depth > 80) {
+    return;
+  }
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      collectSearchRenderers(item, results, depth + 1);
+    }
+    return;
+  }
+  if (node.videoRenderer && typeof node.videoRenderer === 'object') {
+    results.videoRenderers.push(node.videoRenderer);
+  }
+  if (node.reelItemRenderer && typeof node.reelItemRenderer === 'object') {
+    results.reelItemRenderers.push(node.reelItemRenderer);
+  }
+  if (node.shortsLockupViewModel && typeof node.shortsLockupViewModel === 'object') {
+    results.shortsLockups.push(node.shortsLockupViewModel);
+  }
+  if (node.channelRenderer && typeof node.channelRenderer === 'object') {
+    results.channelRenderers.push(node.channelRenderer);
+  }
+  for (const value of Object.values(node)) {
+    collectSearchRenderers(value, results, depth + 1);
+  }
+}
+
+function normalizeSearchOptions(options) {
+  if (options instanceof Date) {
+    return { now: options, query: '' };
+  }
+  if (typeof options === 'string') {
+    return { now: new Date(), query: options };
+  }
+  const safe = options && typeof options === 'object' ? options : {};
+  return {
+    now: safe.now instanceof Date || typeof safe.now === 'string' || typeof safe.now === 'number'
+      ? toValidDate(safe.now) || new Date()
+      : new Date(),
+    query: typeof safe.query === 'string' ? safe.query : '',
+  };
+}
+
+function parseSearchResults(input, options = {}) {
+  const data = typeof input === 'string' ? extractYtInitialData(input) : input;
+  if (!data || typeof data !== 'object') {
+    return [];
+  }
+  const { now, query } = normalizeSearchOptions(options);
+  const renderers = {
+    videoRenderers: [],
+    reelItemRenderers: [],
+    shortsLockups: [],
+    channelRenderers: [],
+  };
+  collectSearchRenderers(data, renderers);
+
+  const items = [];
+  const seenIds = new Set();
+  const pushItem = (item) => {
+    if (!item || seenIds.has(item.videoId)) return;
+    seenIds.add(item.videoId);
+    items.push(item);
+  };
+
+  for (const renderer of renderers.videoRenderers) {
+    pushItem(mapSearchVideoRenderer(renderer, now, query));
+  }
+  for (const renderer of renderers.reelItemRenderers) {
+    pushItem(mapSearchReelItemRenderer(renderer, now, query));
+  }
+  for (const lockup of renderers.shortsLockups) {
+    pushItem(mapSearchShortsLockup(lockup, now, query));
+  }
+  return items;
+}
+
+function parseSearchChannels(input) {
+  const data = typeof input === 'string' ? extractYtInitialData(input) : input;
+  if (!data || typeof data !== 'object') {
+    return [];
+  }
+  const renderers = {
+    videoRenderers: [],
+    reelItemRenderers: [],
+    shortsLockups: [],
+    channelRenderers: [],
+  };
+  collectSearchRenderers(data, renderers);
+  const channels = [];
+  const seen = new Set();
+  for (const renderer of renderers.channelRenderers) {
+    const id = typeof renderer.channelId === 'string' ? renderer.channelId.trim() : '';
+    if (!isValidChannelId(id) || seen.has(id)) continue;
+    seen.add(id);
+    const name = normalizeWhitespace(
+      extractText(renderer.title) || extractText(renderer.ownerText) || 'YouTube',
+    );
+    channels.push({ name, id });
+  }
+  return channels;
+}
+
+async function fetchSearchQuery(
+  query,
+  { fetchImpl = globalThis.fetch, attempts = MAX_FETCH_ATTEMPTS, now = new Date() } = {},
+) {
+  const url = searchUrlFor(query);
+  let lastError;
+
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      const response = await fetchImpl(url, {
+        headers: { ...YOUTUBE_POSTS_HEADERS },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        redirect: 'follow',
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} ${response.statusText || ''}`.trim());
+      }
+
+      const html = await response.text();
+      const data = extractYtInitialData(html);
+      if (!data) {
+        throw new Error('page did not contain ytInitialData');
+      }
+      const items = parseSearchResults(data, { now, query });
+      if (items.length === 0) {
+        throw new Error('search results contained no usable video entries');
+      }
+      return items;
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts) {
+        await sleep(500 * attempt);
+      }
+    }
+  }
+
+  throw new Error(`Failed to search YouTube for "${query}": ${lastError?.message || 'unknown error'}`);
+}
+
+async function fetchAllSearchQueries(queries = SEARCH_QUERIES, options = {}) {
+  const list = Array.isArray(queries) ? queries : [];
+  const results = await Promise.allSettled(
+    list.map((query) => fetchSearchQuery(query, options)),
+  );
+  const items = [];
+  const failures = [];
+  const seen = new Set();
+
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') {
+      for (const item of result.value) {
+        if (seen.has(item.videoId)) continue;
+        seen.add(item.videoId);
+        items.push(item);
+      }
+    } else {
+      failures.push({ query: list[index], error: result.reason });
+    }
+  });
+
+  items.sort((a, b) => {
+    const dateDiff = Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+    if (dateDiff !== 0) return dateDiff;
+    return a.videoId.localeCompare(b.videoId);
+  });
+
+  return { items, failures };
+}
+
+function selectSearchQueries(queries = SEARCH_QUERIES, now = new Date()) {
+  const list = Array.isArray(queries)
+    ? queries.filter((query) => typeof query === 'string' && query.trim())
+    : [];
+  if (list.length === 0) {
+    return [];
+  }
+  const base = toValidDate(now) || new Date();
+  const slot = Math.floor(base.getTime() / (3 * 60 * 60 * 1000));
+  const count = Math.min(list.length, SEARCH_QUERIES_PER_RUN);
+  const start = ((slot % list.length) + list.length) % list.length;
+  const selected = [];
+  for (let index = 0; index < count; index += 1) {
+    selected.push(list[(start + index) % list.length]);
+  }
+  return selected;
 }
 
 // ---------------------------------------------------------------------------
@@ -687,6 +1133,9 @@ function extractText(node) {
     }
     if (typeof node.text === 'string') {
       return node.text;
+    }
+    if (typeof node.content === 'string') {
+      return node.content;
     }
   }
   return '';
@@ -948,14 +1397,30 @@ const RELATIVE_AGE_UNITS_MS = Object.freeze({
   year: 31_536_000_000,
 });
 
+function relativeAgeUnitMs(rawUnit) {
+  const unit = String(rawUnit ?? '').toLowerCase();
+  if (['s', 'sec', 'secs', 'second', 'seconds'].includes(unit)) return RELATIVE_AGE_UNITS_MS.second;
+  if (['m', 'min', 'mins', 'minute', 'minutes'].includes(unit)) return RELATIVE_AGE_UNITS_MS.minute;
+  if (['h', 'hr', 'hrs', 'hour', 'hours'].includes(unit)) return RELATIVE_AGE_UNITS_MS.hour;
+  if (['d', 'day', 'days'].includes(unit)) return RELATIVE_AGE_UNITS_MS.day;
+  if (['w', 'wk', 'wks', 'week', 'weeks'].includes(unit)) return RELATIVE_AGE_UNITS_MS.week;
+  if (['mo', 'mos', 'month', 'months'].includes(unit)) return RELATIVE_AGE_UNITS_MS.month;
+  if (['y', 'yr', 'yrs', 'year', 'years'].includes(unit)) return RELATIVE_AGE_UNITS_MS.year;
+  return 0;
+}
+
 function relativeAgeMs(dateText) {
   const match = String(dateText ?? '').match(
-    /(\d+(?:\.\d+)?)\s*(second|minute|hour|day|week|month|year)s?\b/i,
+    /(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|wks?|months?|mos?|years?|yrs?|mo|yr|s|m|h|d|w|y)\b/i,
   );
   if (!match) {
     return Number.POSITIVE_INFINITY;
   }
-  return Number(match[1]) * (RELATIVE_AGE_UNITS_MS[match[2].toLowerCase()] || 0);
+  const unitMs = relativeAgeUnitMs(match[2]);
+  if (!unitMs) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return Number(match[1]) * unitMs;
 }
 
 function sortPostsNewestFirst(posts) {
@@ -1258,12 +1723,57 @@ function selectCandidatesForRun(sortedCandidates, remainingSlots) {
   return selected;
 }
 
+function collectChannelPool(videos = [], curatedChannels = CHANNELS) {
+  const pool = new Map();
+  const sourceVideos = Array.isArray(videos) ? videos : [];
+  for (const video of sourceVideos) {
+    const id = typeof video?.channelId === 'string' ? video.channelId.trim() : '';
+    if (!isValidChannelId(id) || pool.has(id)) {
+      continue;
+    }
+    const name = normalizeWhitespace(video?.channel || 'YouTube') || 'YouTube';
+    pool.set(id, { name, id });
+  }
+  const curated = Array.isArray(curatedChannels) ? curatedChannels : [];
+  for (const channel of curated) {
+    const id = typeof channel?.id === 'string' ? channel.id.trim() : '';
+    if (!isValidChannelId(id) || pool.has(id)) {
+      continue;
+    }
+    const name = normalizeWhitespace(channel?.name || 'YouTube') || 'YouTube';
+    pool.set(id, { name, id });
+  }
+  return [...pool.values()];
+}
+
+function selectChannelsForPosts(pool, now = new Date(), limit = POSTS_CHANNELS_PER_RUN) {
+  const list = Array.isArray(pool)
+    ? pool.filter((channel) => channel && isValidChannelId(channel.id))
+    : [];
+  if (list.length === 0) {
+    return [];
+  }
+  const max = Math.max(0, Math.min(limit, list.length));
+  if (max === 0) {
+    return [];
+  }
+  const base = toValidDate(now) || new Date();
+  const slot = Math.floor(base.getTime() / (3 * 60 * 60 * 1000));
+  const start = ((slot % list.length) + list.length) % list.length;
+  const selected = [];
+  for (let index = 0; index < max; index += 1) {
+    selected.push(list[(start + index) % list.length]);
+  }
+  return selected;
+}
+
 /**
  * Run one TechTube sync.
  * @param {object} [options]
  * @param {Date|string} [options.now] Override the clock (also TECHTUBE_NOW).
  * @param {Function} [options.fetchImpl] Injectable fetch for tests.
- * @param {Array} [options.channels] Channel list override for tests.
+ * @param {Array} [options.channels] Curated channel list override for tests.
+ * @param {Array} [options.searchQueries] Search query override for tests.
  * @param {string} [options.dataFile] Data file override for tests.
  * @param {string} [options.postsFile] Posts file override for tests.
  * @param {string} [options.readmeFile] README file override for tests.
@@ -1272,6 +1782,7 @@ async function main(options = {}) {
   const {
     fetchImpl = globalThis.fetch,
     channels = CHANNELS,
+    searchQueries = SEARCH_QUERIES,
     dataFile = DATA_FILE,
     readmeFile = README_FILE,
     logger = console,
@@ -1287,13 +1798,87 @@ async function main(options = {}) {
   const warn = (message) =>
     typeof logger.warn === 'function' ? logger.warn(message) : logger.log(message);
 
+  const existing = await loadVideos(dataFile);
+  const existingIds = new Set(
+    existing.map((video) => video?.videoId).filter((videoId) => typeof videoId === 'string'),
+  );
+
+  const addedToday = existing.filter(
+    (video) => typeof video?.addedAt === 'string' && getManilaDate(video.addedAt) === today,
+  ).length;
+  const remainingSlots = Math.max(0, DAILY_CAP - addedToday);
+
+  logger.log(`TechTube sync for ${today} (${TIME_ZONE}) — ${addedToday}/${DAILY_CAP} daily slots used.`);
+
+  let selected = [];
+  let updated = existing;
+  let itemCount = 0;
+  let unseenCount = 0;
+  let sortedCandidates = [];
+  let failures = [];
+  let selectedQueries = [];
+  let feedCount = 0;
+  let searchCount = 0;
+
+  if (remainingSlots > 0) {
+    selectedQueries = selectSearchQueries(searchQueries, now);
+    const [feedResult, searchResult] = await Promise.all([
+      fetchAllFeeds(channels, { fetchImpl }),
+      fetchAllSearchQueries(selectedQueries, { fetchImpl, now }),
+    ]);
+
+    const feedFailures = Array.isArray(feedResult?.failures) ? feedResult.failures : [];
+    const searchFailures = Array.isArray(searchResult?.failures) ? searchResult.failures : [];
+    failures = [...feedFailures, ...searchFailures];
+    for (const failure of failures) {
+      const message = failure?.error?.message || String(failure?.error ?? 'unknown error');
+      warn(`Warning: ${message}`);
+    }
+
+    const items = [
+      ...(Array.isArray(feedResult?.items) ? feedResult.items : []),
+      ...(Array.isArray(searchResult?.items) ? searchResult.items : []),
+    ];
+    itemCount = items.length;
+    feedCount = Array.isArray(channels) ? channels.length : 0;
+    searchCount = selectedQueries.length;
+
+    if (items.length === 0) {
+      throw new Error('All video sources failed; no videos were fetched and existing data was left untouched.');
+    }
+
+    const candidates = new Map();
+    for (const item of items) {
+      if (!item || typeof item.videoId !== 'string') continue;
+      if (existingIds.has(item.videoId) || candidates.has(item.videoId)) {
+        continue;
+      }
+      candidates.set(item.videoId, item);
+    }
+    unseenCount = candidates.size;
+
+    sortedCandidates = [...candidates.values()].sort((a, b) => {
+      const dateDiff = Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+      if (dateDiff !== 0) return dateDiff;
+      return a.videoId.localeCompare(b.videoId);
+    });
+
+    selected = selectCandidatesForRun(sortedCandidates, remainingSlots).map((item) =>
+      buildVideo(item, addedAt),
+    );
+    updated = [...selected, ...existing];
+  }
+
   const loadedPosts = await loadPosts(postsFile);
   const existingPosts = loadedPosts.filter((post) => !isLegacyDevToPost(post));
   const removedLegacyPosts = loadedPosts.length - existingPosts.length;
+
+  const channelPool = collectChannelPool(updated, channels);
+  const postChannels = selectChannelsForPosts(channelPool, now);
   let fetchedPosts = [];
   const postFailures = [];
   try {
-    const result = await fetchAllChannelPosts(channels, { fetchImpl });
+    const result = await fetchAllChannelPosts(postChannels, { fetchImpl });
     fetchedPosts = result.posts;
     postFailures.push(...result.failures);
   } catch (error) {
@@ -1302,9 +1887,6 @@ async function main(options = {}) {
   for (const failure of postFailures) {
     const message = failure?.error?.message || String(failure?.error ?? 'unknown error');
     warn(`Warning: ${message}`);
-  }
-  if (removedLegacyPosts > 0) {
-    logger.log(`Cleared ${removedLegacyPosts} legacy DEV.to post(s) from data/posts.json.`);
   }
 
   const existingPostIds = new Set(
@@ -1327,85 +1909,35 @@ async function main(options = {}) {
   }
   const updatedPosts = [...newPosts, ...existingPosts];
 
-  const existing = await loadVideos(dataFile);
-  const existingIds = new Set(
-    existing.map((video) => video?.videoId).filter((videoId) => typeof videoId === 'string'),
-  );
-
-  const addedToday = existing.filter(
-    (video) => typeof video?.addedAt === 'string' && getManilaDate(video.addedAt) === today,
-  ).length;
-  const remainingSlots = Math.max(0, DAILY_CAP - addedToday);
-
-  logger.log(`TechTube sync for ${today} (${TIME_ZONE}) — ${addedToday}/${DAILY_CAP} daily slots used.`);
-
-  if (remainingSlots === 0) {
-    await writeOutputs(existing, { dataFile, readmeFile, postsFile, posts: updatedPosts });
-    logger.log(
-      `Daily cap reached (${DAILY_CAP}/${DAILY_CAP}). Skipped feed fetch; regenerated README.md for ${existing.length} curated videos.`,
-    );
-    logger.log(
-      `Added ${newPosts.length} community post(s) from YouTube; data/posts.json now has ${updatedPosts.length} total.`,
-    );
-    return {
-      added: [],
-      addedPosts: newPosts,
-      total: existing.length,
-      postsTotal: updatedPosts.length,
-      addedToday,
-      capReached: true,
-      failures: [],
-    };
-  }
-
-  const { items, failures } = await fetchAllFeeds(channels, { fetchImpl });
-
-  for (const failure of failures) {
-    warn(`Warning: ${failure.error.message}`);
-  }
-
-  if (items.length === 0) {
-    throw new Error('All channel feeds failed; no videos were fetched and existing data was left untouched.');
-  }
-
-  const candidates = new Map();
-  for (const item of items) {
-    if (existingIds.has(item.videoId) || candidates.has(item.videoId)) {
-      continue;
-    }
-    candidates.set(item.videoId, item);
-  }
-
-  const sortedCandidates = [...candidates.values()].sort((a, b) => {
-    const dateDiff = Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
-    if (dateDiff !== 0) return dateDiff;
-    return a.videoId.localeCompare(b.videoId);
-  });
-
-  const selected = selectCandidatesForRun(sortedCandidates, remainingSlots).map((item) =>
-    buildVideo(item, addedAt),
-  );
-  const updated = [...selected, ...existing];
-
   await writeOutputs(updated, { dataFile, readmeFile, postsFile, posts: updatedPosts });
 
-  const newAddedToday = addedToday + selected.length;
-  logger.log(
-    `Fetched ${items.length} entries from ${channels.length - failures.length}/${channels.length} feeds; ${candidates.size} unseen after dedupe.`,
-  );
-  for (const video of selected) {
-    logger.log(`  + [${video.category}] ${video.channel}: ${video.title}`);
+  if (removedLegacyPosts > 0) {
+    logger.log(`Cleared ${removedLegacyPosts} legacy DEV.to post(s) from data/posts.json.`);
   }
-  if (sortedCandidates.length > selected.length) {
+
+  const newAddedToday = addedToday + selected.length;
+  if (remainingSlots === 0) {
     logger.log(
-      `Deferred ${sortedCandidates.length - selected.length} unseen video(s) until a future run or Asia/Manila day.`,
+      `Daily cap reached (${DAILY_CAP}/${DAILY_CAP}). Skipped video discovery; regenerated README.md for ${existing.length} curated videos.`,
+    );
+  } else {
+    logger.log(
+      `Fetched ${itemCount} entries from ${feedCount - (failures.filter((f) => !f.query).length)}/${feedCount} feeds and ${searchCount - (failures.filter((f) => f.query).length)}/${searchCount} search queries (${selectedQueries.map((q) => `"${q}"`).join(', ')}); ${unseenCount} unseen after dedupe.`,
+    );
+    for (const video of selected) {
+      logger.log(`  + [${video.category}] ${video.channel}: ${video.title}`);
+    }
+    if (sortedCandidates.length > selected.length) {
+      logger.log(
+        `Deferred ${sortedCandidates.length - selected.length} unseen video(s) until a future run or Asia/Manila day.`,
+      );
+    }
+    logger.log(
+      `Added ${selected.length} video(s); ${newAddedToday}/${DAILY_CAP} daily slots used. Wrote data/videos.json (${updated.length} total) and README.md.`,
     );
   }
   logger.log(
-    `Added ${selected.length} video(s); ${newAddedToday}/${DAILY_CAP} daily slots used. Wrote data/videos.json (${updated.length} total) and README.md.`,
-  );
-  logger.log(
-    `Added ${newPosts.length} community post(s) from YouTube; data/posts.json now has ${updatedPosts.length} total.`,
+    `Checked ${postChannels.length} channel(s) for community posts; added ${newPosts.length} post(s) from YouTube; data/posts.json now has ${updatedPosts.length} total.`,
   );
 
   return {
@@ -1416,6 +1948,7 @@ async function main(options = {}) {
     addedToday: newAddedToday,
     capReached: newAddedToday >= DAILY_CAP,
     failures,
+    searches: selectedQueries,
   };
 }
 
@@ -1432,6 +1965,9 @@ module.exports = {
   DAILY_CAP,
   MAX_NEW_PER_RUN,
   POSTS_PER_RUN,
+  POSTS_CHANNELS_PER_RUN,
+  SEARCH_QUERIES,
+  SEARCH_QUERIES_PER_RUN,
   TIME_ZONE,
   ROOT_DIR,
   DATA_FILE,
@@ -1449,6 +1985,14 @@ module.exports = {
   formatManilaDateTime,
   fetchChannelFeed,
   fetchAllFeeds,
+  searchUrlFor,
+  parseSearchResults,
+  parseSearchChannels,
+  fetchSearchQuery,
+  fetchAllSearchQueries,
+  selectSearchQueries,
+  collectChannelPool,
+  selectChannelsForPosts,
   postsUrlFor,
   extractYtInitialData,
   mapYouTubePost,

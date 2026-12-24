@@ -6,6 +6,20 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2026-12-25
+
+- **[Build Something Tonight. I'm Building Too 💻 | 1 Hour Vibe Coding With Me](https://www.youtube.com/watch?v=5CU9ZhmDkJQ)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-25 08:00
+
+  Build Something Tonight. I'm Building Too 💻 \| 1 Hour Vibe Coding With Me.
+
+- **[I Built 4 Apps & Games With AI — 105,000+ Lines of Code! How Many Days? 🤯 #vibecoding](https://www.youtube.com/watch?v=pKn1pVLMif4)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-25 06:00
+
+  I Built 4 Apps & Games With AI — 105,000+ Lines of Code! How Many Days? 🤯.
+
+- **[\[GHW Beginners Week\] Technical Stream](https://www.youtube.com/watch?v=ZoR0KEoWQeU)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:18
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
 ### 2026-12-24
 
 - **[how to actually land a job](https://www.youtube.com/watch?v=Uq7dsKzw2zE)** — **NetworkChuck** · `Coding Vlogs` · Published 2026-12-24 06:15
