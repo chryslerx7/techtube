@@ -1022,10 +1022,10 @@
     const likeClass = liked
       ? 'bg-white text-zinc-950 hover:bg-zinc-200'
       : 'text-zinc-300 hover:bg-zinc-800 hover:text-white';
-    const actionClass = 'inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
+    const actionClass = 'inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
 
     return `
-      <div class="mt-3 flex items-center gap-1 border-t border-zinc-800/80 pt-2" data-post-actions>
+      <div class="mt-2 flex items-center gap-1 border-t border-zinc-800/80 pt-1.5" data-post-actions>
         <button
           type="button"
           data-post-action="like"
@@ -1057,7 +1057,7 @@
           rel="noopener noreferrer"
           aria-label="Open this post on YouTube (opens in a new tab)"
           title="Open on YouTube"
-          class="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          class="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           <i data-lucide="arrow-up-right" class="h-3.5 w-3.5" aria-hidden="true"></i>
         </a>` : ''}
@@ -1078,7 +1078,7 @@
         loading="lazy"
         decoding="async"
         referrerpolicy="no-referrer"
-        class="w-16 h-16 rounded-xl object-cover shrink-0"
+        class="w-14 h-14 rounded-xl object-cover shrink-0"
         data-post-image
       />`;
   }
@@ -1102,23 +1102,20 @@
           data-poll-index="${index}"
           aria-pressed="${isSelected}"
           aria-label="${escapeHtml(option)}${isSelected ? ', your vote' : ''}"
-          class="group relative flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${optionClass}"
+          title="${escapeHtml(option)}"
+          class="group relative flex w-full items-center justify-between gap-1 overflow-hidden rounded-lg border px-2 py-1 text-left text-[11px] leading-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${optionClass}"
         >
           <span class="absolute inset-y-0 left-0 bg-white/15 transition-[width] duration-300 ease-out" style="width: ${isSelected ? '100%' : '0%'}" aria-hidden="true"></span>
-          <span class="relative z-10 min-w-0 flex-1 break-words font-medium">${escapeHtml(option)}</span>
-          <span class="relative z-10 flex shrink-0 items-center gap-1 text-xs font-semibold text-white">
-            ${isSelected ? '<i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i><span>Your vote</span>' : ''}
+          <span class="relative z-10 min-w-0 flex-1 truncate font-medium">${escapeHtml(option)}</span>
+          <span class="relative z-10 flex shrink-0 items-center text-white">
+            ${isSelected ? '<i data-lucide="check" class="h-3 w-3" aria-hidden="true"></i>' : ''}
           </span>
         </button>`;
     }).join('');
 
     return `
-      <div class="mt-2.5 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-2.5" data-post-poll="${id}">
-        <div class="mb-1.5 flex items-center justify-between gap-2">
-          <span class="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Poll</span>
-          <span class="text-[10px] text-zinc-500">${hasVoted ? 'Vote saved' : 'Choose one'}</span>
-        </div>
-        <div class="flex flex-col gap-1.5" role="group" aria-label="Poll options">
+      <div class="mt-2 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-1.5" data-post-poll="${id}">
+        <div class="grid grid-cols-2 gap-1" role="group" aria-label="Poll options${hasVoted ? ' · vote saved' : ''}">
           ${optionsHtml}
         </div>
       </div>`;
@@ -1142,7 +1139,7 @@
     const avatar = post.avatar
       ? `<img src="${escapeHtml(post.avatar)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 h-full w-full object-cover" data-post-avatar />`
       : '';
-    const clampClass = isLong && !expanded ? ' line-clamp-4' : '';
+    const clampClass = isLong && !expanded ? ' line-clamp-3' : '';
 
     return `
       <article class="flex w-[280px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-zinc-800/90 bg-[#161616] p-3 sm:w-[300px]${animationClass}"${animationStyle} data-post-id="${id}">
@@ -1240,7 +1237,7 @@
     const expanded = !state.expandedPosts.has(postId);
     if (expanded) state.expandedPosts.add(postId);
     else state.expandedPosts.delete(postId);
-    content.classList.toggle('line-clamp-4', !expanded);
+    content.classList.toggle('line-clamp-3', !expanded);
     button.textContent = expanded ? 'Show less' : 'Read more';
     button.setAttribute('aria-expanded', String(expanded));
   }
