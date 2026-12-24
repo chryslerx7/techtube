@@ -1022,10 +1022,10 @@
     const likeClass = liked
       ? 'bg-white text-zinc-950 hover:bg-zinc-200'
       : 'text-zinc-300 hover:bg-zinc-800 hover:text-white';
-    const actionClass = 'inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
+    const actionClass = 'inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
 
     return `
-      <div class="mt-4 flex items-center gap-1 border-t border-zinc-800/80 pt-3" data-post-actions>
+      <div class="mt-3 flex items-center gap-1 border-t border-zinc-800/80 pt-2" data-post-actions>
         <button
           type="button"
           data-post-action="like"
@@ -1035,9 +1035,9 @@
           title="${liked ? 'Unlike' : 'Like'}"
           class="${actionClass} ${likeClass}"
         >
-          <i data-lucide="thumbs-up" class="h-4 w-4 ${liked ? 'fill-current' : ''}" aria-hidden="true"></i>
+          <i data-lucide="thumbs-up" class="h-3.5 w-3.5 ${liked ? 'fill-current' : ''}" aria-hidden="true"></i>
           <span>${liked ? 'Liked' : 'Like'}</span>
-          <span class="text-xs tabular-nums ${liked ? 'text-zinc-700' : 'text-zinc-400'}" data-post-likes>${formatLikeCount(likeCount)}</span>
+          <span class="text-[11px] tabular-nums ${liked ? 'text-zinc-700' : 'text-zinc-400'}" data-post-likes>${formatLikeCount(likeCount)}</span>
         </button>
         <button
           type="button"
@@ -1047,7 +1047,7 @@
           title="Copy link to this post"
           class="${actionClass} text-zinc-300 hover:bg-zinc-800 hover:text-white"
         >
-          <i data-lucide="share-2" class="h-4 w-4" aria-hidden="true"></i>
+          <i data-lucide="share-2" class="h-3.5 w-3.5" aria-hidden="true"></i>
           <span>Share</span>
         </button>
         ${post.url ? `
@@ -1057,9 +1057,9 @@
           rel="noopener noreferrer"
           aria-label="Open this post on YouTube (opens in a new tab)"
           title="Open on YouTube"
-          class="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          class="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
-          <i data-lucide="arrow-up-right" class="h-4 w-4" aria-hidden="true"></i>
+          <i data-lucide="arrow-up-right" class="h-3.5 w-3.5" aria-hidden="true"></i>
         </a>` : ''}
       </div>`;
   }
@@ -1078,7 +1078,7 @@
         loading="lazy"
         decoding="async"
         referrerpolicy="no-referrer"
-        class="w-20 h-20 rounded-xl object-cover shrink-0"
+        class="w-16 h-16 rounded-xl object-cover shrink-0"
         data-post-image
       />`;
   }
@@ -1102,7 +1102,7 @@
           data-poll-index="${index}"
           aria-pressed="${isSelected}"
           aria-label="${escapeHtml(option)}${isSelected ? ', your vote' : ''}"
-          class="group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${optionClass}"
+          class="group relative flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${optionClass}"
         >
           <span class="absolute inset-y-0 left-0 bg-white/15 transition-[width] duration-300 ease-out" style="width: ${isSelected ? '100%' : '0%'}" aria-hidden="true"></span>
           <span class="relative z-10 min-w-0 flex-1 break-words font-medium">${escapeHtml(option)}</span>
@@ -1113,12 +1113,12 @@
     }).join('');
 
     return `
-      <div class="mt-3 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3" data-post-poll="${id}">
-        <div class="mb-2 flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Poll</span>
-          <span class="text-[11px] text-zinc-500">${hasVoted ? 'Vote saved' : 'Choose one'}</span>
+      <div class="mt-2.5 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-2.5" data-post-poll="${id}">
+        <div class="mb-1.5 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Poll</span>
+          <span class="text-[10px] text-zinc-500">${hasVoted ? 'Vote saved' : 'Choose one'}</span>
         </div>
-        <div class="flex flex-col gap-2" role="group" aria-label="Poll options">
+        <div class="flex flex-col gap-1.5" role="group" aria-label="Poll options">
           ${optionsHtml}
         </div>
       </div>`;
@@ -1145,28 +1145,28 @@
     const clampClass = isLong && !expanded ? ' line-clamp-4' : '';
 
     return `
-      <article class="flex w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-zinc-800/90 bg-[#161616] p-4 sm:w-[360px]${animationClass}"${animationStyle} data-post-id="${id}">
+      <article class="flex w-[280px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-zinc-800/90 bg-[#161616] p-3 sm:w-[300px]${animationClass}"${animationStyle} data-post-id="${id}">
         <div class="min-w-0">
-          <header class="flex items-start gap-3">
-            <span class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold ${getAvatarClasses(post.author)}" aria-hidden="true">
+          <header class="flex items-start gap-2">
+            <span class="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold ${getAvatarClasses(post.author)}" aria-hidden="true">
               ${escapeHtml(getInitial(post.author))}${avatar}
             </span>
-            <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span class="truncate text-sm font-semibold text-zinc-50">${author}</span>
-              ${dateLabel ? `<time${dateTimeAttr}${fullDate ? ` title="${escapeHtml(fullDate)}"` : ''} class="text-xs text-zinc-400">${escapeHtml(dateLabel)}</time>` : ''}
+            <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span class="truncate text-[13px] font-semibold text-zinc-50">${author}</span>
+              ${dateLabel ? `<time${dateTimeAttr}${fullDate ? ` title="${escapeHtml(fullDate)}"` : ''} class="text-[11px] text-zinc-400">${escapeHtml(dateLabel)}</time>` : ''}
             </div>
           </header>
 
-          <div class="mt-3 flex items-start gap-3">
+          <div class="mt-2.5 flex items-start gap-2.5">
             <div class="min-w-0 flex-1">
-              ${post.content ? `<p class="whitespace-pre-line text-sm leading-relaxed text-zinc-200${clampClass}" data-post-content>${content}</p>` : ''}
+              ${post.content ? `<p class="whitespace-pre-line text-[13px] leading-snug text-zinc-200${clampClass}" data-post-content>${content}</p>` : ''}
               ${isLong ? `
               <button
                 type="button"
                 data-post-action="toggle-content"
                 data-post-id="${id}"
                 aria-expanded="${expanded}"
-                class="mt-1 inline-flex items-center rounded text-sm font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                class="mt-0.5 inline-flex items-center rounded text-xs font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >${expanded ? 'Show less' : 'Read more'}</button>` : ''}
             </div>
             ${renderPostImage(post)}
