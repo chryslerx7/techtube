@@ -1,11 +1,13 @@
 'use strict';
 
 /**
- * TechTube Phase 2 — YouTube-style client for the curated video library.
+ * TechTube Phase 2 + Phase C — YouTube-style client for the curated video
+ * library and Community Posts.
  *
- * Pure vanilla JavaScript, zero build step. Reads data/videos.json and keeps
- * Watch Later, Liked, History, topic chips and player preferences in
- * localStorage. Routing is hash based (#watch?v=VIDEO_ID).
+ * Pure vanilla JavaScript, zero build step. Reads data/videos.json and
+ * ./data/posts.json and keeps Watch Later, Liked, History, topic chips,
+ * post likes/bookmarks and player preferences in localStorage. Routing is
+ * hash based (#watch?v=VIDEO_ID, #shorts?v=VIDEO_ID, #posts).
  */
 (() => {
   // ---------------------------------------------------------------------------
@@ -13,10 +15,13 @@
   // ---------------------------------------------------------------------------
 
   const DATA_URL = 'data/videos.json';
+  const POSTS_URL = './data/posts.json';
   const TIME_ZONE = 'Asia/Manila';
   const FALLBACK_CATEGORY = 'Coding Vlogs';
   const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
   const SKELETON_COUNT = 8;
+  const POST_SKELETON_COUNT = 3;
+  const POST_PREVIEW_LENGTH = 180;
   const SECTIONS = ['home', 'history', 'watchLater', 'liked'];
 
   const STORAGE_KEYS = Object.freeze({
@@ -28,6 +33,8 @@
     filter: 'techtube:filter',
     collapsed: 'techtube:sidebarCollapsed',
     autoplay: 'techtube:autoplay',
+    postLikes: 'techtube:postLikes',
+    postSaved: 'techtube:postSaved',
   });
 
   const FILTERS = [
@@ -81,7 +88,12 @@
     videos: [],
     status: 'loading', // 'loading' | 'ready' | 'error'
     errorMessage: '',
-    video: 'home', // 'home' | 'watch' | 'shorts'
+    posts: [],
+    postsStatus: 'loading', // 'loading' | 'ready' | 'error'
+    postsError: '',
+    postTopic: 'all',
+    expandedPosts: new Set(),
+    view: 'home', // 'home' | 'watch' | 'shorts' | 'posts'
     section: 'home', // 'home' | 'history' | 'watchLater' | 'liked'
     filter: 'all',
     channel: null,
@@ -89,6 +101,8 @@
     watchLater: new Set(),
     watched: new Set(),
     liked: new Set(),
+    postLikes: new Set(),
+    postSaved: new Set(),
     history: [],
     activeVideoId: null,
     activeShortId: null,
@@ -175,6 +189,22 @@
     return `${years} year${years === 1 ? '' : 's'} ago`;
   }
 
+  function formatPostDate(value) {
+    return formatRelativeDate(value) || formatManilaDate(value);
+  }
+
+  function getUrlHost(value) {
+    try {
+      return new URL(value).hostname.replace(/^www\./i, '');
+    } catch {
+      return '';
+    }
+  }
+
+  function formatLikeCount(count) {
+    return count.toLocaleString('en-US');
+  }
+
   function hashString(value) {
     let hash = 2166136261;
     const text = String(value ?? '');
@@ -255,6 +285,16 @@
     }
   }
 
+  function readStoredPostIds(key) {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(key) || '[]');
+      if (!Array.isArray(parsed)) return new Set();
+      return new Set(parsed.filter((id) => typeof id === 'string' && id.trim().length > 0));
+    } catch {
+      return new Set();
+    }
+  }
+
   function readStoredOrderedIds(key) {
     try {
       const parsed = JSON.parse(window.localStorage.getItem(key) || '[]');
@@ -322,6 +362,8 @@
     state.watchLater = readStoredIds(STORAGE_KEYS.watchLater);
     state.watched = readStoredIds(STORAGE_KEYS.watched);
     state.liked = readStoredIds(STORAGE_KEYS.liked);
+    state.postLikes = readStoredPostIds(STORAGE_KEYS.postLikes);
+    state.postSaved = readStoredPostIds(STORAGE_KEYS.postSaved);
     state.history = readStoredOrderedIds(STORAGE_KEYS.history);
     state.section = readStoredSection();
     state.filter = readStoredFilter();
@@ -391,6 +433,67 @@
     return state.videos.find((video) => video.videoId === videoId) || null;
   }
 
+  function normalizePosts(payload) {
+    if (!Array.isArray(payload)) throw new Error('Post data is not a list');
+
+    const seen = new Set();
+    const posts = [];
+
+    for (const entry of payload) {
+      if (!entry || typeof entry !== 'object') continue;
+      const rawId = typeof entry.id === 'number' || typeof entry.id === 'string'
+        ? String(entry.id).trim()
+        : '';
+      if (!rawId || seen.has(rawId)) continue;
+      seen.add(rawId);
+
+      const rawLikes = Number(entry.initialLikes);
+      posts.push({
+        id: rawId,
+        author: typeof entry.author === 'string' && entry.author.trim() ? entry.author.trim() : 'TechTube Community',
+        avatar: isHttpUrl(entry.avatar) ? entry.avatar : '',
+        date: typeof entry.date === 'string' ? entry.date : '',
+        title: typeof entry.title === 'string' ? entry.title.trim() : '',
+        content: typeof entry.content === 'string' ? entry.content.trim() : '',
+        url: isHttpUrl(entry.url) ? entry.url : '',
+        topic: typeof entry.topic === 'string' ? entry.topic.trim() : '',
+        initialLikes: Number.isFinite(rawLikes) && rawLikes > 0 ? Math.floor(rawLikes) : 0,
+      });
+    }
+
+    return posts;
+  }
+
+  async function loadPosts() {
+    state.postsStatus = 'loading';
+    state.postsError = '';
+    if (state.view === 'posts') renderPosts({ animate: false });
+
+    try {
+      const response = await fetch(POSTS_URL, {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error(`Request failed with HTTP ${response.status}`);
+      const payload = await response.json();
+      state.posts = normalizePosts(payload);
+      state.postsStatus = 'ready';
+    } catch (error) {
+      state.posts = [];
+      state.postsStatus = 'error';
+      state.postsError = error instanceof Error ? error.message : 'Unknown error';
+    }
+
+    if (state.view === 'posts') {
+      renderPosts({ animate: false });
+      renderSidebar();
+    }
+  }
+
+  function findPost(postId) {
+    return state.posts.find((post) => post.id === postId) || null;
+  }
+
   // ---------------------------------------------------------------------------
   // Derived video lists
   // ---------------------------------------------------------------------------
@@ -441,6 +544,31 @@
     });
   }
 
+  function getUniquePostTopics() {
+    const seen = new Set();
+    const topics = [];
+    for (const post of state.posts) {
+      if (!post.topic) continue;
+      const key = post.topic.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      topics.push(post.topic);
+    }
+    return topics;
+  }
+
+  function getVisiblePosts() {
+    const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const activeTopic = state.postTopic.toLowerCase();
+
+    return state.posts.filter((post) => {
+      if (activeTopic !== 'all' && post.topic.toLowerCase() !== activeTopic) return false;
+      if (tokens.length === 0) return true;
+      const haystack = `${post.title}\n${post.author}\n${post.topic}\n${post.content}`.toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
+    });
+  }
+
   // ---------------------------------------------------------------------------
   // Rendering: header counts, sidebar, chips, feed header
   // ---------------------------------------------------------------------------
@@ -464,7 +592,9 @@
     // Active guide item: nothing is highlighted while watching a video.
     let activeNav = '';
     let activeTopic = '';
-    if (state.view === 'shorts') {
+    if (state.view === 'posts') {
+      activeNav = 'posts';
+    } else if (state.view === 'shorts') {
       activeNav = 'shorts';
     } else if (atFeed) {
       if (state.section !== 'home') activeNav = state.section;
@@ -883,6 +1013,323 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Rendering: YouTube Community Posts view
+  // ---------------------------------------------------------------------------
+
+  function postsEmptyStateHtml({ icon, title, messageHtml, actionLabel = '', action = '' }) {
+    return `
+      <div class="flex min-h-[40vh] w-full flex-col items-center justify-center rounded-2xl border border-zinc-800/90 bg-[#161616] px-4 py-10 text-center">
+        <div class="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-900 text-zinc-400">
+          <i data-lucide="${icon}" class="h-7 w-7" aria-hidden="true"></i>
+        </div>
+        <h2 class="mt-5 text-xl font-bold tracking-tight text-white">${escapeHtml(title)}</h2>
+        <p class="mt-2 max-w-md text-sm leading-relaxed text-zinc-400">${messageHtml}</p>
+        ${actionLabel ? `
+          <button type="button" data-post-action="${action}" class="mt-6 inline-flex h-9 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+            ${escapeHtml(actionLabel)}
+          </button>` : ''}
+      </div>`;
+  }
+
+  function renderPostTopics() {
+    if (!els.postsTopicBar) return;
+    const topics = getUniquePostTopics();
+    if (state.postTopic !== 'all'
+      && !topics.some((topic) => topic.toLowerCase() === state.postTopic.toLowerCase())) {
+      state.postTopic = 'all';
+    }
+
+    const pills = [{ value: 'all', label: 'All' }].concat(
+      topics.map((topic) => ({ value: topic, label: `#${topic}` })),
+    );
+
+    els.postsTopicBar.innerHTML = pills.map(({ value, label }) => {
+      const active = value === 'all'
+        ? state.postTopic === 'all'
+        : value.toLowerCase() === state.postTopic.toLowerCase();
+      return `
+        <button
+          type="button"
+          data-post-topic="${escapeHtml(value)}"
+          aria-pressed="${active}"
+          class="shrink-0 rounded-lg px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${(active ? CHIP_ACTIVE : CHIP_INACTIVE).join(' ')}"
+        >${escapeHtml(label)}</button>`;
+    }).join('');
+  }
+
+  function renderPostSkeletons() {
+    const skeleton = `
+      <div class="animate-pulse rounded-2xl border border-zinc-800/90 bg-[#161616] p-5" aria-hidden="true">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 shrink-0 rounded-full bg-zinc-800"></div>
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="h-3.5 w-1/3 rounded-md bg-zinc-800"></div>
+            <div class="h-3 w-1/5 rounded-md bg-zinc-800"></div>
+          </div>
+        </div>
+        <div class="mt-4 space-y-2">
+          <div class="h-4 w-4/5 rounded-md bg-zinc-800"></div>
+          <div class="h-3.5 w-full rounded-md bg-zinc-800"></div>
+          <div class="h-3.5 w-2/3 rounded-md bg-zinc-800"></div>
+        </div>
+        <div class="mt-4 h-16 w-full rounded-xl bg-zinc-800/80"></div>
+      </div>`;
+    return skeleton.repeat(POST_SKELETON_COUNT);
+  }
+
+  function renderPostActionBar(post) {
+    const liked = state.postLikes.has(post.id);
+    const saved = state.postSaved.has(post.id);
+    const likeCount = post.initialLikes + (liked ? 1 : 0);
+    const id = escapeHtml(post.id);
+    const likeClass = liked
+      ? 'bg-white text-zinc-950 hover:bg-zinc-200'
+      : 'bg-zinc-800/80 text-zinc-100 hover:bg-zinc-700';
+    const saveClass = saved
+      ? 'bg-white text-zinc-950 hover:bg-zinc-200'
+      : 'bg-zinc-800/80 text-zinc-100 hover:bg-zinc-700';
+    const actionClass = 'inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
+
+    return `
+      <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-800/80 pt-3" data-post-actions>
+        <button
+          type="button"
+          data-post-action="like"
+          data-post-id="${id}"
+          aria-pressed="${liked}"
+          aria-label="${liked ? 'Unlike' : 'Like'} this post, ${likeCount} ${likeCount === 1 ? 'like' : 'likes'}"
+          title="${liked ? 'Unlike' : 'Like'}"
+          class="${actionClass} ${likeClass}"
+        >
+          <i data-lucide="thumbs-up" class="h-4 w-4 ${liked ? 'fill-current' : ''}" aria-hidden="true"></i>
+          <span>${liked ? 'Liked' : 'Like'}</span>
+          <span class="text-xs tabular-nums ${liked ? 'text-zinc-700' : 'text-zinc-400'}" data-post-likes>${formatLikeCount(likeCount)}</span>
+        </button>
+        <button
+          type="button"
+          data-post-action="save"
+          data-post-id="${id}"
+          aria-pressed="${saved}"
+          aria-label="${saved ? 'Remove bookmark' : 'Save post'}"
+          title="${saved ? 'Remove from saved posts' : 'Save post'}"
+          class="${actionClass} ${saveClass}"
+        >
+          <i data-lucide="bookmark" class="h-4 w-4 ${saved ? 'fill-current' : ''}" aria-hidden="true"></i>
+          <span>${saved ? 'Saved' : 'Save'}</span>
+        </button>
+        <button
+          type="button"
+          data-post-action="share"
+          data-post-id="${id}"
+          aria-label="Share this post"
+          title="Copy link to this post"
+          class="${actionClass} bg-zinc-800/80 text-zinc-100 hover:bg-zinc-700"
+        >
+          <i data-lucide="share-2" class="h-4 w-4" aria-hidden="true"></i>
+          <span>Share</span>
+        </button>
+      </div>`;
+  }
+
+  function renderPostCard(post, index, animate) {
+    const id = escapeHtml(post.id);
+    const author = escapeHtml(post.author);
+    const topic = escapeHtml(post.topic);
+    const title = escapeHtml(post.title);
+    const content = escapeHtml(post.content);
+    const expanded = state.expandedPosts.has(post.id);
+    const isLong = post.content.length > POST_PREVIEW_LENGTH
+      || post.content.split('\n').length > 3;
+    const dateLabel = formatPostDate(post.date);
+    const fullDate = formatManilaDate(post.date);
+    const animationClass = animate ? ' video-card' : '';
+    const animationStyle = animate ? ` style="animation-delay: ${Math.min(index, 9) * 30}ms"` : '';
+    const host = getUrlHost(post.url);
+    const previewLabel = title || 'Read the full post';
+    const avatar = post.avatar
+      ? `<img src="${escapeHtml(post.avatar)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 h-full w-full object-cover" data-post-avatar />`
+      : '';
+
+    return `
+      <article class="rounded-2xl border border-zinc-800/90 bg-[#161616] p-5${animationClass}"${animationStyle} data-post-id="${id}">
+        <header class="flex items-start gap-3">
+          <span class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold ${getAvatarClasses(post.author)}" aria-hidden="true">
+            ${escapeHtml(getInitial(post.author))}${avatar}
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span class="truncate text-sm font-bold text-zinc-50">${author}</span>
+              ${dateLabel ? `<time datetime="${escapeHtml(post.date)}" title="${escapeHtml(fullDate)}" class="text-xs text-zinc-400">${escapeHtml(dateLabel)}</time>` : ''}
+              ${topic ? `<span class="rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">#${topic}</span>` : ''}
+            </div>
+          </div>
+        </header>
+
+        <div class="mt-3">
+          ${title ? `<h2 class="text-[15px] font-bold leading-snug text-white">${title}</h2>` : ''}
+          ${post.content ? `<p class="${title ? 'mt-1.5' : ''} whitespace-pre-line text-sm leading-relaxed text-zinc-300 ${isLong && !expanded ? 'line-clamp-3' : ''}" data-post-content>${content}</p>` : ''}
+          ${isLong ? `
+          <button
+            type="button"
+            data-post-action="toggle-content"
+            data-post-id="${id}"
+            aria-expanded="${expanded}"
+            class="mt-1.5 inline-flex items-center rounded text-sm font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          >${expanded ? 'Show less' : 'Read more'}</button>` : ''}
+        </div>
+
+        ${post.url ? `
+        <a
+          href="${escapeHtml(post.url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group mt-3 flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 transition-colors hover:bg-zinc-800/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+          aria-label="Open ${previewLabel}${host ? ` on ${escapeHtml(host)}` : ''} (opens in a new tab)"
+        >
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-800 text-zinc-200" aria-hidden="true">
+            <i data-lucide="link-2" class="h-5 w-5"></i>
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-[11px] font-medium uppercase tracking-wide text-zinc-500">${escapeHtml(host || 'External link')}</span>
+            <span class="block truncate text-sm font-medium text-zinc-100">${previewLabel}</span>
+          </span>
+          <i data-lucide="external-link" class="h-4 w-4 shrink-0 text-zinc-500 transition-colors group-hover:text-zinc-200" aria-hidden="true"></i>
+        </a>` : ''}
+
+        ${renderPostActionBar(post)}
+      </article>`;
+  }
+
+  function renderPosts({ animate = true } = {}) {
+    if (!els.postsView || !els.postsList) return;
+    renderPostTopics();
+
+    if (state.postsStatus === 'loading') {
+      els.postsList.setAttribute('aria-busy', 'true');
+      if (els.postsSubtitle) els.postsSubtitle.textContent = 'Loading posts…';
+      els.postsList.innerHTML = renderPostSkeletons();
+      refreshIcons();
+      return;
+    }
+
+    els.postsList.setAttribute('aria-busy', 'false');
+
+    if (state.postsStatus === 'error') {
+      if (els.postsSubtitle) els.postsSubtitle.textContent = "Couldn't load posts";
+      els.postsList.innerHTML = postsEmptyStateHtml({
+        icon: 'wifi-off',
+        title: "Couldn't load community posts",
+        messageHtml: `Posts could not be loaded from <code class="rounded bg-zinc-800 px-1.5 py-0.5 text-[12px] text-zinc-200">data/posts.json</code>. Check your connection and try again.${state.postsError ? `<span class="mt-3 block text-xs text-zinc-600">${escapeHtml(state.postsError)}</span>` : ''}`,
+        actionLabel: 'Try again',
+        action: 'retry',
+      });
+      refreshIcons();
+      return;
+    }
+
+    if (state.posts.length === 0) {
+      if (els.postsSubtitle) els.postsSubtitle.textContent = 'No posts yet';
+      els.postsList.innerHTML = postsEmptyStateHtml({
+        icon: 'newspaper',
+        title: 'No community posts yet',
+        messageHtml: 'New posts from the TechTube community will show up here as soon as they are published. Check back soon!',
+      });
+      refreshIcons();
+      return;
+    }
+
+    const visible = getVisiblePosts();
+    const total = state.posts.length;
+    const filtering = state.query.trim().length > 0 || state.postTopic !== 'all';
+    const countLabel = `${visible.length} ${visible.length === 1 ? 'post' : 'posts'}${filtering && visible.length !== total ? ` of ${total}` : ''}`;
+    if (els.postsSubtitle) els.postsSubtitle.textContent = countLabel;
+
+    if (visible.length === 0) {
+      const query = state.query.trim();
+      els.postsList.innerHTML = postsEmptyStateHtml({
+        icon: 'search-x',
+        title: 'No posts found',
+        messageHtml: query
+          ? `Nothing matched <span class="font-medium text-zinc-200">“${escapeHtml(query)}”</span>${state.postTopic !== 'all' ? ` in <span class="font-medium text-zinc-200">#${escapeHtml(state.postTopic)}</span>` : ''}. Try a different title, author, topic, or keyword.`
+          : `No posts tagged <span class="font-medium text-zinc-200">#${escapeHtml(state.postTopic)}</span> yet. Try another topic.`,
+        actionLabel: 'Clear filters',
+        action: 'clear-post-filters',
+      });
+      refreshIcons();
+      return;
+    }
+
+    els.postsList.innerHTML = visible
+      .map((post, index) => renderPostCard(post, index, animate))
+      .join('');
+    refreshIcons();
+  }
+
+  function refreshPostCardActions(postId) {
+    const post = findPost(postId);
+    if (!post || !els.postsList) return;
+    let card = null;
+    els.postsList.querySelectorAll('article[data-post-id]').forEach((element) => {
+      if (element.dataset.postId === postId) card = element;
+    });
+    if (!card) return;
+    const actions = card.querySelector('[data-post-actions]');
+    if (!actions) return;
+
+    const active = document.activeElement;
+    const focusAction = active instanceof Element && card.contains(active)
+      ? active.getAttribute('data-post-action')
+      : '';
+    actions.outerHTML = renderPostActionBar(post);
+    refreshIcons();
+    if (focusAction) {
+      const replacement = card.querySelector(`[data-post-action="${focusAction}"]`);
+      if (replacement) replacement.focus({ preventScroll: true });
+    }
+  }
+
+  function togglePostLike(postId) {
+    if (!findPost(postId)) return;
+    if (state.postLikes.has(postId)) state.postLikes.delete(postId);
+    else state.postLikes.add(postId);
+    persistIds(STORAGE_KEYS.postLikes, state.postLikes);
+    refreshPostCardActions(postId);
+  }
+
+  function togglePostSave(postId) {
+    if (!findPost(postId)) return;
+    const saved = !state.postSaved.has(postId);
+    if (saved) state.postSaved.add(postId);
+    else state.postSaved.delete(postId);
+    persistIds(STORAGE_KEYS.postSaved, state.postSaved);
+    refreshPostCardActions(postId);
+    showToast(saved ? 'Saved to bookmarks' : 'Removed from bookmarks');
+  }
+
+  function togglePostContent(card, button, postId) {
+    if (!card) return;
+    const content = card.querySelector('[data-post-content]');
+    if (!content) return;
+    const expanded = !state.expandedPosts.has(postId);
+    if (expanded) state.expandedPosts.add(postId);
+    else state.expandedPosts.delete(postId);
+    content.classList.toggle('line-clamp-3', !expanded);
+    button.textContent = expanded ? 'Show less' : 'Read more';
+    button.setAttribute('aria-expanded', String(expanded));
+  }
+
+  async function sharePost(postId) {
+    const post = findPost(postId);
+    if (!post) return;
+    if (!post.url) {
+      showToast('No link available for this post');
+      return;
+    }
+    const ok = await copyText(post.url);
+    showToast(ok ? 'Link copied to clipboard' : 'Could not copy link');
+  }
+
+  // ---------------------------------------------------------------------------
   // Rendering: watch page player, actions, up next, autoplay, theater
   // ---------------------------------------------------------------------------
 
@@ -1170,6 +1617,7 @@
 
     els.homeView.classList.add('hidden');
     els.watchView.classList.add('hidden');
+    els.postsView.classList.add('hidden');
     els.shortsView.classList.remove('hidden');
     setVisible(els.shortsStage, true, 'flex');
     setVisible(els.shortsEmpty, false, 'flex');
@@ -1198,6 +1646,7 @@
 
     els.homeView.classList.add('hidden');
     els.watchView.classList.add('hidden');
+    els.postsView.classList.add('hidden');
     els.shortsView.classList.remove('hidden');
     setVisible(els.shortsStage, false, 'flex');
     setVisible(els.shortsEmpty, true, 'flex');
@@ -1324,6 +1773,7 @@
 
   function parseRoute() {
     const hash = window.location.hash || '';
+    if (hash === '#posts' || hash.startsWith('#posts?')) return { view: 'posts' };
     const watchMatch = /^#watch\?(?:.*&)?v=([A-Za-z0-9_-]{11})(?:&.*)?$/.exec(hash);
     if (watchMatch) return { view: 'watch', videoId: watchMatch[1] };
     const shortsMatch = /^#shorts(?:\?(?:.*&)?v=([A-Za-z0-9_-]{11})(?:&.*)?)?$/.exec(hash);
@@ -1351,6 +1801,7 @@
 
     els.homeView.classList.add('hidden');
     els.shortsView.classList.add('hidden');
+    els.postsView.classList.add('hidden');
     els.watchView.classList.remove('hidden');
     document.title = `${video.title} - TechTube`;
 
@@ -1376,12 +1827,38 @@
 
     els.watchView.classList.add('hidden');
     els.shortsView.classList.add('hidden');
+    els.postsView.classList.add('hidden');
     els.homeView.classList.remove('hidden');
     document.title = 'TechTube';
 
     applySidebarState();
     renderHome({ animate: true });
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function showPosts() {
+    const switched = state.view !== 'posts';
+    state.view = 'posts';
+    state.activeVideoId = null;
+    state.activeShortId = null;
+    state.drawerOpen = false;
+
+    // Leaving Watch or Shorts stops playback immediately.
+    destroyPlayer();
+    destroyShortsPlayer();
+    closeAllMenus();
+
+    els.homeView.classList.add('hidden');
+    els.watchView.classList.add('hidden');
+    els.shortsView.classList.add('hidden');
+    els.postsView.classList.remove('hidden');
+    document.title = 'Community Posts - TechTube';
+
+    applySidebarState();
+    renderPosts({ animate: switched });
+    renderSidebar();
+    renderHeaderCounts();
+    if (switched) window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   function navigateToWatch(videoId) {
@@ -1408,6 +1885,16 @@
     handleRoute();
   }
 
+  function navigateToPosts() {
+    const target = '#posts';
+    if (window.location.hash === target) {
+      handleRoute();
+      return;
+    }
+    window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${target}`);
+    handleRoute();
+  }
+
   function navigateHome() {
     if (window.location.hash) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
@@ -1416,8 +1903,12 @@
   }
 
   function handleRoute() {
-    if (state.status === 'loading') return;
     const route = parseRoute();
+    if (route.view === 'posts') {
+      showPosts();
+      return;
+    }
+    if (state.status === 'loading') return;
     if (route.view === 'watch') {
       const video = findVideo(route.videoId);
       if (video) {
@@ -1475,6 +1966,12 @@
     }
     if (section === 'shorts') {
       navigateToShorts();
+      return;
+    }
+    if (section === 'posts') {
+      state.postTopic = 'all';
+      clearSearchInput();
+      navigateToPosts();
       return;
     }
     if (!SECTIONS.includes(section)) return;
@@ -1678,6 +2175,10 @@
     els.searchInput.addEventListener('input', () => {
       state.query = els.searchInput.value;
       syncSearchUi();
+      if (state.view === 'posts') {
+        renderPosts({ animate: false });
+        return;
+      }
       if (state.view !== 'home') {
         if (!state.query.trim()) return;
         window.history.pushState(null, '', window.location.pathname + window.location.search);
@@ -1693,7 +2194,8 @@
       if (els.searchInput.value) {
         event.preventDefault();
         clearSearchInput();
-        if (state.view === 'home') renderHome({ animate: false });
+        if (state.view === 'posts') renderPosts({ animate: false });
+        else if (state.view === 'home') renderHome({ animate: false });
       } else {
         els.searchInput.blur();
       }
@@ -1703,14 +2205,22 @@
       event.preventDefault();
       state.query = els.searchInput.value;
       syncSearchUi();
-      if (state.view !== 'home') navigateHome();
-      else renderHome({ animate: false });
+      if (state.view === 'posts') {
+        renderPosts({ animate: false });
+      } else if (state.view !== 'home') {
+        navigateHome();
+      } else {
+        renderHome({ animate: false });
+      }
       els.searchInput.blur();
     });
 
     els.searchClear.addEventListener('click', () => {
       clearSearchInput();
-      if (state.view !== 'home') {
+      if (state.view === 'posts') {
+        renderPosts({ animate: false });
+        els.searchInput.focus();
+      } else if (state.view !== 'home') {
         navigateHome();
       } else {
         renderHome({ animate: false });
@@ -1728,6 +2238,42 @@
       }
       const topicButton = event.target.closest('[data-topic]');
       if (topicButton) selectTopic(topicButton.dataset.topic);
+    });
+
+    // Community Posts: topic pills, like/save/share, Read more, retry/clear.
+    els.postsTopicBar.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const pill = event.target.closest('[data-post-topic]');
+      if (!pill) return;
+      state.postTopic = pill.dataset.postTopic || 'all';
+      renderPosts({ animate: false });
+    });
+
+    els.postsList.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const actionElement = event.target.closest('[data-post-action]');
+      if (!actionElement) return;
+      const { postAction } = actionElement.dataset;
+
+      if (postAction === 'retry') {
+        loadPosts();
+        return;
+      }
+      if (postAction === 'clear-post-filters') {
+        state.postTopic = 'all';
+        clearSearchInput();
+        renderPosts({ animate: false });
+        return;
+      }
+
+      const card = actionElement.closest('article[data-post-id]');
+      const postId = actionElement.dataset.postId || (card ? card.dataset.postId : '');
+      if (!postId) return;
+
+      if (postAction === 'like') togglePostLike(postId);
+      else if (postAction === 'save') togglePostSave(postId);
+      else if (postAction === 'share') sharePost(postId);
+      else if (postAction === 'toggle-content') togglePostContent(card, actionElement, postId);
     });
 
     // Category chip bar.
@@ -1883,6 +2429,11 @@
     document.addEventListener('error', (event) => {
       const image = event.target;
       if (!(image instanceof HTMLImageElement)) return;
+      if (image.hasAttribute('data-post-avatar')) {
+        // Reveal the initial-based fallback behind a broken creator avatar.
+        image.remove();
+        return;
+      }
       const fallback = image.dataset.fallback;
       if (!fallback) return;
       if (image.dataset.fallbackApplied !== '1') {
@@ -1946,12 +2497,18 @@
         STORAGE_KEYS.liked,
         STORAGE_KEYS.history,
         STORAGE_KEYS.filter,
+        STORAGE_KEYS.postLikes,
+        STORAGE_KEYS.postSaved,
       ];
       if (event.key !== null && !libraryKeys.includes(event.key)) return;
       loadLocalState();
       applySidebarState();
       renderAutoplayToggle();
-      if (state.view === 'watch') {
+      if (state.view === 'posts') {
+        renderPosts({ animate: false });
+        renderSidebar();
+        renderHeaderCounts();
+      } else if (state.view === 'watch') {
         const video = findVideo(state.activeVideoId);
         if (video) updateWatchActions(video);
         renderSidebar();
@@ -1996,6 +2553,10 @@
       shortsShelf: 'shorts-shelf',
       shortsGrid: 'shorts-grid',
       watchView: 'watch-view',
+      postsView: 'posts-view',
+      postsSubtitle: 'posts-subtitle',
+      postsTopicBar: 'posts-topic-bar',
+      postsList: 'posts-list',
       shortsView: 'shorts-view',
       shortsStage: 'shorts-stage',
       shortsPlayerFrame: 'shorts-player-frame',
@@ -2045,7 +2606,9 @@
     renderChips();
     renderSidebar();
     refreshIcons();
+    handleRoute();
     loadVideos();
+    loadPosts();
   }
 
   if (document.readyState === 'loading') {
