@@ -35,6 +35,7 @@
     autoplay: 'techtube:autoplay',
     postLikes: 'techtube:postLikes',
     postSaved: 'techtube:postSaved',
+    postVotes: 'techtube:postVotes',
   });
 
   const FILTERS = [
@@ -103,6 +104,7 @@
     liked: new Set(),
     postLikes: new Set(),
     postSaved: new Set(),
+    postVotes: {},
     history: [],
     activeVideoId: null,
     activeShortId: null,
@@ -190,7 +192,10 @@
   }
 
   function formatPostDate(value) {
-    return formatRelativeDate(value) || formatManilaDate(value);
+    const relative = formatRelativeDate(value);
+    if (relative) return relative;
+    const raw = typeof value === 'string' ? value.trim() : '';
+    return raw || formatManilaDate(value);
   }
 
   function getUrlHost(value) {
@@ -295,6 +300,27 @@
     }
   }
 
+  function readStoredPostVotes() {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.postVotes) || '{}');
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      const votes = {};
+      for (const [postId, optionIndex] of Object.entries(parsed)) {
+        if (typeof postId !== 'string' || !postId.trim()) continue;
+        if (Number.isInteger(optionIndex) && optionIndex >= 0) {
+          votes[postId] = optionIndex;
+        }
+      }
+      return votes;
+    } catch {
+      return {};
+    }
+  }
+
+  function persistPostVotes() {
+    writeStorage(STORAGE_KEYS.postVotes, JSON.stringify(state.postVotes));
+  }
+
   function readStoredOrderedIds(key) {
     try {
       const parsed = JSON.parse(window.localStorage.getItem(key) || '[]');
@@ -364,6 +390,7 @@
     state.liked = readStoredIds(STORAGE_KEYS.liked);
     state.postLikes = readStoredPostIds(STORAGE_KEYS.postLikes);
     state.postSaved = readStoredPostIds(STORAGE_KEYS.postSaved);
+    state.postVotes = readStoredPostVotes();
     state.history = readStoredOrderedIds(STORAGE_KEYS.history);
     state.section = readStoredSection();
     state.filter = readStoredFilter();
@@ -448,13 +475,21 @@
       seen.add(rawId);
 
       const rawLikes = Number(entry.initialLikes);
+      const pollOptions = Array.isArray(entry.pollOptions)
+        ? entry.pollOptions
+          .filter((option) => typeof option === 'string' && option.trim())
+          .map((option) => option.trim())
+        : [];
       posts.push({
         id: rawId,
         author: typeof entry.author === 'string' && entry.author.trim() ? entry.author.trim() : 'TechTube Community',
+        channelId: typeof entry.channelId === 'string' ? entry.channelId.trim() : '',
         avatar: isHttpUrl(entry.avatar) ? entry.avatar : '',
-        date: typeof entry.date === 'string' ? entry.date : '',
+        date: typeof entry.date === 'string' ? entry.date.trim() : '',
         title: typeof entry.title === 'string' ? entry.title.trim() : '',
         content: typeof entry.content === 'string' ? entry.content.trim() : '',
+        image: isHttpUrl(entry.image) ? entry.image : '',
+        pollOptions,
         url: isHttpUrl(entry.url) ? entry.url : '',
         topic: typeof entry.topic === 'string' ? entry.topic.trim() : '',
         initialLikes: Number.isFinite(rawLikes) && rawLikes > 0 ? Math.floor(rawLikes) : 0,
@@ -1131,6 +1166,68 @@
       </div>`;
   }
 
+  function getPostVoteIndex(postId) {
+    const value = state.postVotes[postId];
+    return Number.isInteger(value) ? value : -1;
+  }
+
+  function renderPostImage(post) {
+    if (!post.image) return '';
+    return `
+      <div class="mt-3 overflow-hidden rounded-xl border border-zinc-800/80 bg-black" data-post-image-wrap>
+        <img
+          src="${escapeHtml(post.image)}"
+          alt="Attached image from ${escapeHtml(post.author)}"
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          class="max-h-96 w-full rounded-xl object-cover"
+          data-post-image
+        />
+      </div>`;
+  }
+
+  function renderPostPoll(post) {
+    const options = Array.isArray(post.pollOptions) ? post.pollOptions : [];
+    if (options.length === 0) return '';
+    const id = escapeHtml(post.id);
+    const selected = getPostVoteIndex(post.id);
+    const hasVoted = selected >= 0 && selected < options.length;
+    const optionsHtml = options.map((option, index) => {
+      const isSelected = index === selected;
+      const optionClass = isSelected
+        ? 'border-white/60 bg-white/10 text-white'
+        : 'border-zinc-700/80 bg-zinc-900/60 text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800/80';
+      return `
+        <button
+          type="button"
+          data-post-action="vote"
+          data-post-id="${id}"
+          data-poll-index="${index}"
+          aria-pressed="${isSelected}"
+          aria-label="${escapeHtml(option)}${isSelected ? ', your vote' : ''}"
+          class="group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${optionClass}"
+        >
+          <span class="absolute inset-y-0 left-0 bg-white/15 transition-[width] duration-300 ease-out" style="width: ${isSelected ? '100%' : '0%'}" aria-hidden="true"></span>
+          <span class="relative z-10 min-w-0 flex-1 break-words font-medium">${escapeHtml(option)}</span>
+          <span class="relative z-10 flex shrink-0 items-center gap-1 text-xs font-semibold text-white">
+            ${isSelected ? '<i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i><span>Your vote</span>' : ''}
+          </span>
+        </button>`;
+    }).join('');
+
+    return `
+      <div class="mt-3 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3" data-post-poll="${id}">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Poll</span>
+          <span class="text-[11px] text-zinc-500">${hasVoted ? 'Vote saved' : 'Choose one'}</span>
+        </div>
+        <div class="flex flex-col gap-2" role="group" aria-label="Poll options">
+          ${optionsHtml}
+        </div>
+      </div>`;
+  }
+
   function renderPostCard(post, index, animate) {
     const id = escapeHtml(post.id);
     const author = escapeHtml(post.author);
@@ -1141,11 +1238,15 @@
     const isLong = post.content.length > POST_PREVIEW_LENGTH
       || post.content.split('\n').length > 3;
     const dateLabel = formatPostDate(post.date);
-    const fullDate = formatManilaDate(post.date);
+    const fullDate = formatManilaDate(post.date) || post.date;
+    const parsedDate = new Date(post.date);
+    const dateTimeAttr = post.date && !Number.isNaN(parsedDate.getTime())
+      ? ` datetime="${escapeHtml(post.date)}"`
+      : '';
     const animationClass = animate ? ' video-card' : '';
     const animationStyle = animate ? ` style="animation-delay: ${Math.min(index, 9) * 30}ms"` : '';
     const host = getUrlHost(post.url);
-    const previewLabel = title || 'Read the full post';
+    const attachmentLabel = 'View original post on YouTube';
     const avatar = post.avatar
       ? `<img src="${escapeHtml(post.avatar)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 h-full w-full object-cover" data-post-avatar />`
       : '';
@@ -1159,7 +1260,7 @@
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span class="truncate text-sm font-bold text-zinc-50">${author}</span>
-              ${dateLabel ? `<time datetime="${escapeHtml(post.date)}" title="${escapeHtml(fullDate)}" class="text-xs text-zinc-400">${escapeHtml(dateLabel)}</time>` : ''}
+              ${dateLabel ? `<time${dateTimeAttr}${fullDate ? ` title="${escapeHtml(fullDate)}"` : ''} class="text-xs text-zinc-400">${escapeHtml(dateLabel)}</time>` : ''}
               ${topic ? `<span class="rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">#${topic}</span>` : ''}
             </div>
           </div>
@@ -1178,20 +1279,23 @@
           >${expanded ? 'Show less' : 'Read more'}</button>` : ''}
         </div>
 
+        ${renderPostImage(post)}
+        ${renderPostPoll(post)}
+
         ${post.url ? `
         <a
           href="${escapeHtml(post.url)}"
           target="_blank"
           rel="noopener noreferrer"
           class="group mt-3 flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 transition-colors hover:bg-zinc-800/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-          aria-label="Open ${previewLabel}${host ? ` on ${escapeHtml(host)}` : ''} (opens in a new tab)"
+          aria-label="${escapeHtml(attachmentLabel)}${host ? ` on ${escapeHtml(host)}` : ''} (opens in a new tab)"
         >
           <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-800 text-zinc-200" aria-hidden="true">
             <i data-lucide="link-2" class="h-5 w-5"></i>
           </span>
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-[11px] font-medium uppercase tracking-wide text-zinc-500">${escapeHtml(host || 'External link')}</span>
-            <span class="block truncate text-sm font-medium text-zinc-100">${previewLabel}</span>
+            <span class="block truncate text-[11px] font-medium uppercase tracking-wide text-zinc-500">${escapeHtml(host || 'YouTube')}</span>
+            <span class="block truncate text-sm font-medium text-zinc-100">${escapeHtml(attachmentLabel)}</span>
           </span>
           <i data-lucide="external-link" class="h-4 w-4 shrink-0 text-zinc-500 transition-colors group-hover:text-zinc-200" aria-hidden="true"></i>
         </a>` : ''}
@@ -1316,6 +1420,39 @@
     content.classList.toggle('line-clamp-3', !expanded);
     button.textContent = expanded ? 'Show less' : 'Read more';
     button.setAttribute('aria-expanded', String(expanded));
+  }
+
+  function refreshPostPoll(postId, focusIndex = -1) {
+    const post = findPost(postId);
+    if (!post || !els.postsList) return;
+    let card = null;
+    els.postsList.querySelectorAll('article[data-post-id]').forEach((element) => {
+      if (element.dataset.postId === postId) card = element;
+    });
+    if (!card) return;
+    const poll = card.querySelector('[data-post-poll]');
+    if (!poll) return;
+    poll.outerHTML = renderPostPoll(post);
+    refreshIcons();
+    if (Number.isInteger(focusIndex) && focusIndex >= 0) {
+      const replacement = card.querySelector(
+        `[data-post-poll] [data-poll-index="${focusIndex}"]`,
+      );
+      if (replacement) replacement.focus({ preventScroll: true });
+    }
+  }
+
+  function voteOnPostPoll(postId, optionIndex) {
+    const post = findPost(postId);
+    if (!post || !Array.isArray(post.pollOptions)) return;
+    if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= post.pollOptions.length) {
+      return;
+    }
+    if (state.postVotes[postId] === optionIndex) return;
+    state.postVotes[postId] = optionIndex;
+    persistPostVotes();
+    refreshPostPoll(postId, optionIndex);
+    showToast('Vote saved');
   }
 
   async function sharePost(postId) {
@@ -2273,7 +2410,10 @@
       if (postAction === 'like') togglePostLike(postId);
       else if (postAction === 'save') togglePostSave(postId);
       else if (postAction === 'share') sharePost(postId);
-      else if (postAction === 'toggle-content') togglePostContent(card, actionElement, postId);
+      else if (postAction === 'vote') {
+        const pollIndex = Number.parseInt(actionElement.dataset.pollIndex ?? '', 10);
+        voteOnPostPoll(postId, pollIndex);
+      } else if (postAction === 'toggle-content') togglePostContent(card, actionElement, postId);
     });
 
     // Category chip bar.
@@ -2434,6 +2574,12 @@
         image.remove();
         return;
       }
+      if (image.hasAttribute('data-post-image')) {
+        const wrap = image.closest('[data-post-image-wrap]');
+        if (wrap) wrap.remove();
+        else image.remove();
+        return;
+      }
       const fallback = image.dataset.fallback;
       if (!fallback) return;
       if (image.dataset.fallbackApplied !== '1') {
@@ -2499,6 +2645,7 @@
         STORAGE_KEYS.filter,
         STORAGE_KEYS.postLikes,
         STORAGE_KEYS.postSaved,
+        STORAGE_KEYS.postVotes,
       ];
       if (event.key !== null && !libraryKeys.includes(event.key)) return;
       loadLocalState();

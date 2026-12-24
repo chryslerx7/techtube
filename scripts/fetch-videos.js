@@ -21,11 +21,14 @@ const TIME_ZONE = 'Asia/Manila';
 const DAILY_CAP = 10;
 const MAX_NEW_PER_RUN = 2;
 const MAX_NEW_PER_TYPE_PER_RUN = 1;
-const POSTS_PER_RUN = 2;
+const POSTS_PER_RUN = 3;
 const FETCH_TIMEOUT_MS = 20_000;
 const MAX_FETCH_ATTEMPTS = 2;
 const SUMMARY_MAX_LENGTH = 260;
-const DEVTO_ARTICLES_URL = 'https://dev.to/api/articles/latest?per_page=30';
+const YOUTUBE_POSTS_HEADERS = Object.freeze({
+  'User-Agent': 'Mozilla/5.0',
+  'Accept-Language': 'en-US,en;q=0.9',
+});
 
 /**
  * Curated channels, focused on CS/IT student life, hackathons, and coding
@@ -634,79 +637,372 @@ async function fetchAllFeeds(channels = CHANNELS, options = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// Community posts (Dev.to)
+// Community posts (YouTube channel /posts tabs)
 // ---------------------------------------------------------------------------
 
-function mapDevToPost(article) {
-  if (!article || typeof article !== 'object') {
+function postsUrlFor(channelId) {
+  const id = String(channelId ?? '').trim();
+  if (!id) {
+    throw new Error('Missing YouTube channel id');
+  }
+  if (id.startsWith('/')) {
+    return `https://youtube.com${id.replace(/\/+$/u, '')}/posts`;
+  }
+  if (id.startsWith('@')) {
+    return `https://youtube.com/${id.replace(/\/+$/u, '')}/posts`;
+  }
+  return `https://youtube.com/channel/${encodeURIComponent(id)}/posts`;
+}
+
+function normalizePostText(value) {
+  return decodeHtmlEntities(String(value ?? ''))
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+function extractText(node) {
+  if (node === null || node === undefined) {
+    return '';
+  }
+  if (typeof node === 'string' || typeof node === 'number') {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(extractText).join('');
+  }
+  if (typeof node === 'object') {
+    if (typeof node.simpleText === 'string') {
+      return node.simpleText;
+    }
+    if (Array.isArray(node.runs)) {
+      return node.runs
+        .map((run) => (run && typeof run.text === 'string' ? run.text : ''))
+        .join('');
+    }
+    if (typeof node.text === 'string') {
+      return node.text;
+    }
+  }
+  return '';
+}
+
+function normalizeYouTubeMediaUrl(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw) {
+    return '';
+  }
+  const url = raw.startsWith('//') ? `https:${raw}` : raw;
+  return /^https?:\/\//i.test(url) ? url : '';
+}
+
+function extractThumbnailUrl(node) {
+  let thumbnails = [];
+  if (Array.isArray(node?.thumbnails)) {
+    thumbnails = node.thumbnails;
+  } else if (Array.isArray(node?.image?.thumbnails)) {
+    thumbnails = node.image.thumbnails;
+  }
+
+  let bestUrl = '';
+  let bestArea = -1;
+  thumbnails.forEach((thumbnail, index) => {
+    if (!thumbnail || typeof thumbnail !== 'object') {
+      return;
+    }
+    const url = normalizeYouTubeMediaUrl(thumbnail.url);
+    if (!url) {
+      return;
+    }
+    const width = Number(thumbnail.width) || 0;
+    const height = Number(thumbnail.height) || 0;
+    const area = width > 0 && height > 0 ? width * height : index;
+    if (area >= bestArea) {
+      bestArea = area;
+      bestUrl = url;
+    }
+  });
+  return bestUrl;
+}
+
+function findFirstRendererByKey(node, key, depth = 0) {
+  if (!node || typeof node !== 'object' || depth > 10) {
     return null;
   }
-  if (article.id === undefined || article.id === null || article.id === '') {
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const found = findFirstRendererByKey(item, key, depth + 1);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
+  }
+  if (Object.prototype.hasOwnProperty.call(node, key)) {
+    const value = node[key];
+    if (value && typeof value === 'object') {
+      return value;
+    }
+  }
+  for (const value of Object.values(node)) {
+    const found = findFirstRendererByKey(value, key, depth + 1);
+    if (found) {
+      return found;
+    }
+  }
+  return null;
+}
+
+function extractAttachedImageUrl(attachment) {
+  if (!attachment || typeof attachment !== 'object') {
+    return '';
+  }
+  const imageRenderer = findFirstRendererByKey(attachment, 'backstageImageRenderer');
+  if (!imageRenderer) {
+    return '';
+  }
+  return extractThumbnailUrl(imageRenderer.image || imageRenderer);
+}
+
+function extractPollOptions(attachment) {
+  if (!attachment || typeof attachment !== 'object') {
+    return [];
+  }
+  const pollRenderer = findFirstRendererByKey(attachment, 'pollRenderer');
+  if (!pollRenderer || !Array.isArray(pollRenderer.choices)) {
+    return [];
+  }
+  return pollRenderer.choices
+    .map((choice) => normalizePostText(extractText(choice?.text)))
+    .filter(Boolean);
+}
+
+function parseCompactCount(value) {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0;
+  }
+  let text = extractText(value).trim();
+  if (!text && value && typeof value === 'object') {
+    text = String(value.accessibility?.accessibilityData?.label ?? '').trim();
+  }
+  const match = text.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*([KMB])?/i);
+  if (!match) {
+    return 0;
+  }
+  const amount = Number.parseFloat(match[1]);
+  const multiplier = { K: 1_000, M: 1_000_000, B: 1_000_000_000 }[
+    String(match[2] || '').toUpperCase()
+  ] || 1;
+  const count = amount * multiplier;
+  return Number.isFinite(count) ? Math.max(0, Math.trunc(count)) : 0;
+}
+
+function extractBalancedJsonObject(text, start) {
+  if (text[start] !== '{') {
+    return null;
+  }
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let index = start; index < text.length; index += 1) {
+    const character = text[index];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (character === '\\') {
+        escaped = true;
+      } else if (character === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (character === '"') {
+      inString = true;
+    } else if (character === '{') {
+      depth += 1;
+    } else if (character === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        return text.slice(start, index + 1);
+      }
+    }
+  }
+  return null;
+}
+
+function extractYtInitialData(html) {
+  if (typeof html !== 'string' || !html.trim()) {
+    return null;
+  }
+  const patterns = [
+    /var\s+ytInitialData\s*=\s*/g,
+    /window\s*\[\s*["']ytInitialData["']\s*\]\s*=\s*/g,
+    /\bytInitialData\s*=\s*/g,
+  ];
+
+  for (const pattern of patterns) {
+    let match;
+    while ((match = pattern.exec(html)) !== null) {
+      const objectStart = html.indexOf('{', match.index + match[0].length);
+      if (objectStart === -1) {
+        continue;
+      }
+      const jsonText = extractBalancedJsonObject(html, objectStart);
+      if (!jsonText) {
+        continue;
+      }
+      try {
+        return JSON.parse(jsonText);
+      } catch {
+        // Try the next ytInitialData assignment in the page.
+      }
+    }
+  }
+  return null;
+}
+
+function collectBackstagePostRenderers(node, results = []) {
+  if (!node || typeof node !== 'object') {
+    return results;
+  }
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      collectBackstagePostRenderers(item, results);
+    }
+    return results;
+  }
+  if (node.backstagePostRenderer && typeof node.backstagePostRenderer === 'object') {
+    results.push(node.backstagePostRenderer);
+  }
+  for (const value of Object.values(node)) {
+    collectBackstagePostRenderers(value, results);
+  }
+  return results;
+}
+
+function mapYouTubePost(renderer, channel = {}) {
+  if (!renderer || typeof renderer !== 'object') {
+    return null;
+  }
+  const postId = typeof renderer.postId === 'string' ? renderer.postId.trim() : '';
+  if (!postId) {
     return null;
   }
 
-  const title = cleanTitle(article.title || '', '');
-  const url = typeof article.url === 'string' && /^https?:\/\//i.test(article.url) ? article.url : '';
-  if (!title || !url) {
-    return null;
-  }
-
-  const rawTags = Array.isArray(article.tag_list)
-    ? article.tag_list
-    : Array.isArray(article.tags)
-      ? article.tags
-      : typeof article.tag_list === 'string'
-        ? article.tag_list.split(',')
-        : [];
-  const topic =
-    normalizeWhitespace(rawTags[0] || article.tag || 'general').toLowerCase() || 'general';
-  const content = normalizeWhitespace(
-    decodeHtmlEntities(String(article.description ?? article.content ?? '')).replace(/<[^>]*>/g, ' '),
+  const channelName = normalizeWhitespace(
+    channel.name || extractText(renderer.authorText) || 'YouTube',
   );
-  const publishedAt = article.published_at || article.published_timestamp || article.created_at;
-  const date =
-    publishedAt && !Number.isNaN(Date.parse(publishedAt))
-      ? publishedAt
-      : new Date().toISOString();
-  const likes = Number(
-    article.positive_reactions_count ?? article.public_reactions_count ?? article.reactions_count ?? 0,
-  );
+  const channelAvatarUrl = extractThumbnailUrl(renderer.authorThumbnail);
+  const publishedTimeText = normalizeWhitespace(extractText(renderer.publishedTimeText));
+  const postText = normalizePostText(extractText(renderer.contentText));
+  const attachment = renderer.backstageAttachment;
+  const attachedImageUrl = extractAttachedImageUrl(attachment);
+  const pollChoices = extractPollOptions(attachment);
 
   return {
-    id: article.id,
-    author: normalizeWhitespace(
-      article.user?.name || article.user?.username || article.author || 'Dev.to',
-    ),
-    avatar:
-      article.user?.profile_image_90 ||
-      article.user?.profile_image ||
-      (typeof article.avatar === 'string' ? article.avatar : ''),
-    date,
-    title,
-    content: content || title,
-    url,
-    topic,
-    initialLikes: Number.isFinite(likes) ? Math.max(0, Math.trunc(likes)) : 0,
+    id: postId,
+    author: channelName,
+    channelId: typeof channel.id === 'string' ? channel.id : '',
+    avatar: channelAvatarUrl,
+    date: publishedTimeText,
+    content: postText,
+    image: attachedImageUrl || '',
+    pollOptions: pollChoices || [],
+    url: `https://youtube.com/post/${postId}`,
+    initialLikes: parseCompactCount(renderer.voteCount) || 0,
   };
 }
 
+function parseYouTubePosts(input, channel = {}) {
+  const data = typeof input === 'string' ? extractYtInitialData(input) : input;
+  if (!data || typeof data !== 'object') {
+    return [];
+  }
+
+  const posts = [];
+  const seenIds = new Set();
+  for (const renderer of collectBackstagePostRenderers(data)) {
+    const post = mapYouTubePost(renderer, channel);
+    if (!post || seenIds.has(post.id)) {
+      continue;
+    }
+    seenIds.add(post.id);
+    posts.push(post);
+  }
+  return posts;
+}
+
+const RELATIVE_AGE_UNITS_MS = Object.freeze({
+  second: 1_000,
+  minute: 60_000,
+  hour: 3_600_000,
+  day: 86_400_000,
+  week: 604_800_000,
+  month: 2_592_000_000,
+  year: 31_536_000_000,
+});
+
+function relativeAgeMs(dateText) {
+  const match = String(dateText ?? '').match(
+    /(\d+(?:\.\d+)?)\s*(second|minute|hour|day|week|month|year)s?\b/i,
+  );
+  if (!match) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return Number(match[1]) * (RELATIVE_AGE_UNITS_MS[match[2].toLowerCase()] || 0);
+}
+
+function sortPostsNewestFirst(posts) {
+  return posts
+    .map((post, index) => ({ post, index }))
+    .sort((left, right) => {
+      const ageLeft = relativeAgeMs(left.post?.date);
+      const ageRight = relativeAgeMs(right.post?.date);
+      if (ageLeft !== ageRight) {
+        if (!Number.isFinite(ageLeft)) return 1;
+        if (!Number.isFinite(ageRight)) return -1;
+        return ageLeft - ageRight;
+      }
+      return left.index - right.index;
+    })
+    .map((entry) => entry.post);
+}
+
+function isLegacyDevToPost(post) {
+  if (!post || typeof post !== 'object') {
+    return false;
+  }
+  const url = typeof post.url === 'string' ? post.url.trim() : '';
+  if (/^https?:\/\/(?:www\.)?dev\.to(?:\/|$)/i.test(url)) {
+    return true;
+  }
+  if (post.channelId || Array.isArray(post.pollOptions) || typeof post.image === 'string') {
+    return false;
+  }
+  return typeof post.id === 'number'
+    || (Object.prototype.hasOwnProperty.call(post, 'topic') && typeof post.topic === 'string');
+}
+
 /**
- * Fetch the latest Dev.to articles, retrying once on failure.
+ * Fetch and parse one channel's public /posts tab, retrying once on failure.
  */
-async function fetchDevToPosts({
-  fetchImpl = globalThis.fetch,
-  attempts = MAX_FETCH_ATTEMPTS,
-  url = DEVTO_ARTICLES_URL,
-} = {}) {
+async function fetchChannelPosts(
+  channel,
+  { fetchImpl = globalThis.fetch, attempts = MAX_FETCH_ATTEMPTS } = {},
+) {
+  const url = postsUrlFor(channel.id);
   let lastError;
 
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
       const response = await fetchImpl(url, {
-        headers: {
-          Accept: 'application/json',
-          'User-Agent': 'TechTubeRSSBot/1.0 (Node.js 24; public Dev.to posts curator)',
-        },
+        headers: { ...YOUTUBE_POSTS_HEADERS },
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         redirect: 'follow',
       });
@@ -715,12 +1011,12 @@ async function fetchDevToPosts({
         throw new Error(`HTTP ${response.status} ${response.statusText || ''}`.trim());
       }
 
-      const payload = await response.json();
-      if (!Array.isArray(payload)) {
-        throw new Error('Dev.to response was not an article list');
+      const html = await response.text();
+      const data = extractYtInitialData(html);
+      if (!data) {
+        throw new Error('page did not contain ytInitialData');
       }
-
-      return payload.map(mapDevToPost).filter(Boolean);
+      return parseYouTubePosts(data, channel);
     } catch (error) {
       lastError = error;
       if (attempt < attempts) {
@@ -729,7 +1025,27 @@ async function fetchDevToPosts({
     }
   }
 
-  throw new Error(`Failed to fetch Dev.to posts: ${lastError?.message || 'unknown error'}`);
+  throw new Error(
+    `Failed to fetch YouTube posts for ${channel.name} (${channel.id}): ${lastError?.message || 'unknown error'}`,
+  );
+}
+
+async function fetchAllChannelPosts(channels = CHANNELS, options = {}) {
+  const results = await Promise.allSettled(
+    channels.map((channel) => fetchChannelPosts(channel, options)),
+  );
+  const posts = [];
+  const failures = [];
+
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') {
+      posts.push(...result.value);
+    } else {
+      failures.push({ channel: channels[index], error: result.reason });
+    }
+  });
+
+  return { posts: sortPostsNewestFirst(posts), failures };
 }
 
 // ---------------------------------------------------------------------------
@@ -971,12 +1287,24 @@ async function main(options = {}) {
   const warn = (message) =>
     typeof logger.warn === 'function' ? logger.warn(message) : logger.log(message);
 
-  const existingPosts = await loadPosts(postsFile);
+  const loadedPosts = await loadPosts(postsFile);
+  const existingPosts = loadedPosts.filter((post) => !isLegacyDevToPost(post));
+  const removedLegacyPosts = loadedPosts.length - existingPosts.length;
   let fetchedPosts = [];
+  const postFailures = [];
   try {
-    fetchedPosts = await fetchDevToPosts({ fetchImpl });
+    const result = await fetchAllChannelPosts(channels, { fetchImpl });
+    fetchedPosts = result.posts;
+    postFailures.push(...result.failures);
   } catch (error) {
-    warn(`Warning: ${error.message}`);
+    postFailures.push({ channel: null, error });
+  }
+  for (const failure of postFailures) {
+    const message = failure?.error?.message || String(failure?.error ?? 'unknown error');
+    warn(`Warning: ${message}`);
+  }
+  if (removedLegacyPosts > 0) {
+    logger.log(`Cleared ${removedLegacyPosts} legacy DEV.to post(s) from data/posts.json.`);
   }
 
   const existingPostIds = new Set(
@@ -1017,7 +1345,7 @@ async function main(options = {}) {
       `Daily cap reached (${DAILY_CAP}/${DAILY_CAP}). Skipped feed fetch; regenerated README.md for ${existing.length} curated videos.`,
     );
     logger.log(
-      `Added ${newPosts.length} community post(s) from Dev.to; data/posts.json now has ${updatedPosts.length} total.`,
+      `Added ${newPosts.length} community post(s) from YouTube; data/posts.json now has ${updatedPosts.length} total.`,
     );
     return {
       added: [],
@@ -1077,7 +1405,7 @@ async function main(options = {}) {
     `Added ${selected.length} video(s); ${newAddedToday}/${DAILY_CAP} daily slots used. Wrote data/videos.json (${updated.length} total) and README.md.`,
   );
   logger.log(
-    `Added ${newPosts.length} community post(s) from Dev.to; data/posts.json now has ${updatedPosts.length} total.`,
+    `Added ${newPosts.length} community post(s) from YouTube; data/posts.json now has ${updatedPosts.length} total.`,
   );
 
   return {
@@ -1109,7 +1437,6 @@ module.exports = {
   DATA_FILE,
   POSTS_FILE,
   README_FILE,
-  DEVTO_ARTICLES_URL,
   decodeXmlEntities,
   parseAtomFeed,
   cleanSummary,
@@ -1122,8 +1449,13 @@ module.exports = {
   formatManilaDateTime,
   fetchChannelFeed,
   fetchAllFeeds,
-  mapDevToPost,
-  fetchDevToPosts,
+  postsUrlFor,
+  extractYtInitialData,
+  mapYouTubePost,
+  parseYouTubePosts,
+  fetchChannelPosts,
+  fetchAllChannelPosts,
+  isLegacyDevToPost,
   loadVideos,
   loadPosts,
   selectCandidatesForRun,
