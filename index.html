@@ -40,18 +40,18 @@
 
     #sidebar { transition: transform 200ms ease, width 200ms ease; }
 
-    /* Watch page: normal = player above details with Up next beside both;
+    /* Watch page: normal = player + details on the left, Up next on the right;
        theater = player full-width above the details + Up next columns. */
-    .watch-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    #watch-left { display: flex; flex: 1 1 100%; flex-direction: column; gap: 0.75rem; min-width: 0; }
+    #watch-sidebar { width: 100%; flex: 1 1 100%; min-width: 0; }
     @media (min-width: 1024px) {
-      .watch-layout { grid-template-columns: minmax(0, 1fr) 400px; }
-      .watch-layout #player-stage { grid-column: 1; grid-row: 1; }
-      .watch-layout #watch-primary { grid-column: 1; grid-row: 2; }
-      .watch-layout #watch-sidebar { grid-column: 2; grid-row: 1 / span 2; }
-      .watch-layout.theater { grid-template-columns: minmax(0, 1fr) 400px; }
+      #watch-left { flex: 1 1 0%; }
+      #watch-sidebar { width: 400px; flex: 0 0 400px; }
+      .watch-layout.theater { display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 1.5rem; row-gap: 1.25rem; align-items: start; }
+      .watch-layout.theater #watch-left { display: contents; }
       .watch-layout.theater #player-stage { grid-column: 1 / -1; grid-row: 1; }
-      .watch-layout.theater #watch-primary { grid-column: 1; grid-row: 2; }
-      .watch-layout.theater #watch-sidebar { grid-column: 2; grid-row: 2; }
+      .watch-layout.theater #watch-primary { grid-column: 1; grid-row: 2; align-self: start; }
+      .watch-layout.theater #watch-sidebar { grid-column: 2; grid-row: 2; width: auto; }
     }
 
     .thumb-fallback {
@@ -170,25 +170,49 @@
 
         <hr class="my-3 border-zinc-800" />
 
-        <p class="px-3 pb-1 pt-0.5 text-base font-semibold tracking-tight text-white">Subscriptions</p>
-        <ul id="subscriptions-list" class="space-y-0.5">
-          <li class="px-3 py-2 text-sm text-zinc-400">Loading subscriptions…</li>
+        <p class="px-3 pb-1.5 pt-0.5 text-base font-semibold tracking-tight text-white">Topics</p>
+        <ul id="topics-list" class="space-y-0.5" aria-label="Topics">
+          <li>
+            <button type="button" data-topic="Hackathons" class="topic-link flex h-10 w-full items-center gap-6 rounded-lg px-3 text-left text-sm text-zinc-200 transition-colors hover:bg-zinc-800/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+              <i data-lucide="trophy" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">Hackathons</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-topic="CS / IT Student Life" class="topic-link flex h-10 w-full items-center gap-6 rounded-lg px-3 text-left text-sm text-zinc-200 transition-colors hover:bg-zinc-800/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+              <i data-lucide="graduation-cap" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">CS / IT Student Life</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-topic="Day in the Life" class="topic-link flex h-10 w-full items-center gap-6 rounded-lg px-3 text-left text-sm text-zinc-200 transition-colors hover:bg-zinc-800/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+              <i data-lucide="sunrise" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">Day in the Life</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-topic="Coding Vlogs" class="topic-link flex h-10 w-full items-center gap-6 rounded-lg px-3 text-left text-sm text-zinc-200 transition-colors hover:bg-zinc-800/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+              <i data-lucide="code-2" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">Coding Vlogs</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-topic="Project Builds" class="topic-link flex h-10 w-full items-center gap-6 rounded-lg px-3 text-left text-sm text-zinc-200 transition-colors hover:bg-zinc-800/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+              <i data-lucide="hammer" class="h-5 w-5 shrink-0" aria-hidden="true"></i><span class="truncate">Project Builds</span>
+            </button>
+          </li>
         </ul>
       </nav>
 
       <!-- Collapsed desktop mini-rail -->
-      <nav id="guide-mini" class="hidden flex-col items-stretch gap-1 px-1.5 py-2" aria-label="Primary compact">
-        <button type="button" data-nav="home" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
-          <i data-lucide="home" class="h-5 w-5" aria-hidden="true"></i><span class="max-w-full truncate">Home</span>
+      <nav id="guide-mini" class="hidden flex-col items-stretch gap-1 px-1 py-2" aria-label="Primary compact">
+        <button type="button" data-nav="home" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-0.5 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
+          <i data-lucide="home" class="h-5 w-5" aria-hidden="true"></i><span class="whitespace-nowrap">Home</span>
         </button>
-        <button type="button" data-nav="history" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
-          <i data-lucide="history" class="h-5 w-5" aria-hidden="true"></i><span class="max-w-full truncate">History</span>
+        <button type="button" data-nav="history" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-0.5 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
+          <i data-lucide="history" class="h-5 w-5" aria-hidden="true"></i><span class="whitespace-nowrap">History</span>
         </button>
-        <button type="button" data-nav="watchLater" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
-          <i data-lucide="clock" class="h-5 w-5" aria-hidden="true"></i><span class="max-w-full truncate">Watch Later</span>
+        <button type="button" data-nav="watchLater" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-0.5 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
+          <i data-lucide="clock" class="h-5 w-5" aria-hidden="true"></i><span class="whitespace-nowrap">Watch Later</span>
         </button>
-        <button type="button" data-nav="liked" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
-          <i data-lucide="thumbs-up" class="h-5 w-5" aria-hidden="true"></i><span class="max-w-full truncate">Liked</span>
+        <button type="button" data-nav="liked" class="flex w-full flex-col items-center gap-1.5 rounded-lg px-0.5 py-3.5 text-[10px] font-medium leading-none text-zinc-100 transition-colors hover:bg-zinc-800/70">
+          <i data-lucide="thumbs-up" class="h-5 w-5" aria-hidden="true"></i><span class="whitespace-nowrap">Liked</span>
         </button>
       </nav>
     </aside>
@@ -226,48 +250,49 @@
            Dedicated Watch Page View
            ================================================================= -->
       <section id="watch-view" class="hidden w-full px-4 pb-12 pt-4 sm:px-6" aria-label="Watch">
-        <div id="watch-layout" class="watch-layout mx-auto w-full max-w-[1750px]">
-          <!-- Player -->
-          <div id="player-stage" class="min-w-0">
-            <div id="player-wrap" class="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
-              <div id="player-frame" class="absolute inset-0 h-full w-full"></div>
-              <div id="player-loading" class="pointer-events-none absolute inset-0 z-[5] hidden items-center justify-center bg-black">
-                <span class="h-8 w-8 animate-spin rounded-full border-2 border-zinc-800 border-t-white" aria-hidden="true"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Title, channel row, actions, description -->
-          <div id="watch-primary" class="min-w-0">
-            <div class="flex items-start justify-between gap-3">
-              <h1 id="watch-title" class="min-w-0 text-lg font-bold leading-snug tracking-tight text-white sm:text-xl"></h1>
-              <button id="theater-toggle" type="button" class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-zinc-800/80 px-3 text-xs font-medium text-zinc-100 transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false" aria-label="Toggle theater mode" title="Theater mode">
-                <i data-lucide="maximize-2" class="h-4 w-4" aria-hidden="true"></i><span id="theater-label" class="hidden sm:inline">Theater mode</span>
-              </button>
-            </div>
-
-            <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-              <div class="flex min-w-0 items-center gap-3">
-                <div id="watch-avatar" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" aria-hidden="true"></div>
-                <p id="watch-channel" class="truncate text-sm font-semibold text-white"></p>
-                <button id="subscribe-button" type="button" class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false"></button>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button id="watch-like" type="button" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false"></button>
-                <button id="watch-watch-later" type="button" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false"></button>
-                <button id="watch-share" type="button" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"></button>
-                <a id="watch-youtube-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"></a>
+        <div id="watch-layout" class="watch-layout mx-auto flex w-full max-w-[1750px] flex-wrap items-start gap-6">
+          <div id="watch-left" class="min-w-0 flex-1">
+            <!-- Player -->
+            <div id="player-stage" class="min-w-0">
+              <div id="player-wrap" class="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
+                <div id="player-frame" class="absolute inset-0 h-full w-full"></div>
+                <div id="player-loading" class="pointer-events-none absolute inset-0 z-[5] hidden items-center justify-center bg-black">
+                  <span class="h-8 w-8 animate-spin rounded-full border-2 border-zinc-800 border-t-white" aria-hidden="true"></span>
+                </div>
               </div>
             </div>
 
-            <!-- Expandable description box -->
-            <div class="mt-3 rounded-xl bg-zinc-900/90 p-3.5 text-sm transition-colors hover:bg-zinc-800/90">
-              <div class="flex flex-wrap items-center gap-2 font-medium text-zinc-100">
-                <span id="watch-date"></span>
-                <span id="watch-category" class="rounded-md bg-zinc-800 px-2 py-0.5 text-xs font-medium text-zinc-200"></span>
+            <!-- Title, channel row, actions, description -->
+            <div id="watch-primary" class="min-w-0">
+              <div class="flex items-start justify-between gap-3">
+                <h1 id="watch-title" class="min-w-0 text-lg font-bold leading-snug tracking-tight text-white sm:text-xl"></h1>
+                <button id="theater-toggle" type="button" class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-zinc-800/80 px-3 text-xs font-medium text-zinc-100 transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false" aria-label="Toggle theater mode" title="Theater mode">
+                  <i data-lucide="maximize-2" class="h-4 w-4" aria-hidden="true"></i><span id="theater-label" class="hidden sm:inline">Theater mode</span>
+                </button>
               </div>
-              <p id="watch-summary" class="mt-1 line-clamp-2 whitespace-pre-line text-sm leading-relaxed text-zinc-300"></p>
-              <button id="watch-desc-toggle" type="button" class="mt-1 hidden items-center text-sm font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-expanded="false">...more</button>
+
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                <div class="flex min-w-0 items-center gap-3">
+                  <div id="watch-avatar" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" aria-hidden="true"></div>
+                  <button id="watch-channel" type="button" class="min-w-0 truncate rounded text-sm font-semibold text-white transition-colors hover:text-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" title="View videos from this channel"></button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="watch-like" type="button" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false"></button>
+                  <button id="watch-watch-later" type="button" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-pressed="false"></button>
+                  <button id="watch-share" type="button" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"></button>
+                  <a id="watch-youtube-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"></a>
+                </div>
+              </div>
+
+              <!-- Expandable description box -->
+              <div class="mt-3 rounded-xl bg-zinc-900/90 p-3.5 text-sm transition-colors hover:bg-zinc-800/90">
+                <div class="flex flex-wrap items-center gap-2 font-medium text-zinc-100">
+                  <span id="watch-date"></span>
+                  <span id="watch-category" class="rounded-md bg-zinc-800 px-2 py-0.5 text-xs font-medium text-zinc-200"></span>
+                </div>
+                <p id="watch-summary" class="mt-1 line-clamp-2 whitespace-pre-line text-sm leading-relaxed text-zinc-300"></p>
+                <button id="watch-desc-toggle" type="button" class="mt-1 hidden items-center text-sm font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-expanded="false">...more</button>
+              </div>
             </div>
           </div>
 

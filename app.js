@@ -4,7 +4,7 @@
  * TechTube Phase 2 — YouTube-style client for the curated video library.
  *
  * Pure vanilla JavaScript, zero build step. Reads data/videos.json and keeps
- * Watch Later, Liked, History, Subscriptions, chips and player preferences in
+ * Watch Later, Liked, History, topic chips and player preferences in
  * localStorage. Routing is hash based (#watch?v=VIDEO_ID).
  */
 (() => {
@@ -24,8 +24,8 @@
     watched: 'techtube:watched',
     liked: 'techtube:liked',
     history: 'techtube:history',
-    subscribed: 'techtube:subscribed',
     section: 'techtube:section',
+    filter: 'techtube:filter',
     collapsed: 'techtube:sidebarCollapsed',
     autoplay: 'techtube:autoplay',
   });
@@ -88,7 +88,6 @@
     watched: new Set(),
     liked: new Set(),
     history: [],
-    subscribed: new Set(),
     activeVideoId: null,
     theater: false,
     autoplay: true,
@@ -257,15 +256,6 @@
     }
   }
 
-  function readStoredStrings(key) {
-    try {
-      const parsed = JSON.parse(window.localStorage.getItem(key) || '[]');
-      return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string' && item.trim()) : [];
-    } catch {
-      return [];
-    }
-  }
-
   function readStoredFlag(key, fallback) {
     try {
       const raw = window.localStorage.getItem(key);
@@ -285,6 +275,15 @@
     }
   }
 
+  function readStoredFilter() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.filter);
+      return Object.prototype.hasOwnProperty.call(FILTER_LABELS, raw) ? raw : 'all';
+    } catch {
+      return 'all';
+    }
+  }
+
   function writeStorage(key, value) {
     try {
       window.localStorage.setItem(key, value);
@@ -301,13 +300,17 @@
     writeStorage(STORAGE_KEYS.section, state.section);
   }
 
+  function persistFilter() {
+    writeStorage(STORAGE_KEYS.filter, state.filter);
+  }
+
   function loadLocalState() {
     state.watchLater = readStoredIds(STORAGE_KEYS.watchLater);
     state.watched = readStoredIds(STORAGE_KEYS.watched);
     state.liked = readStoredIds(STORAGE_KEYS.liked);
     state.history = readStoredOrderedIds(STORAGE_KEYS.history);
-    state.subscribed = new Set(readStoredStrings(STORAGE_KEYS.subscribed));
     state.section = readStoredSection();
+    state.filter = readStoredFilter();
     state.sidebarCollapsed = readStoredFlag(STORAGE_KEYS.collapsed, false);
     state.autoplay = readStoredFlag(STORAGE_KEYS.autoplay, true);
   }
@@ -373,18 +376,6 @@
     return state.videos.find((video) => video.videoId === videoId) || null;
   }
 
-  function getChannels() {
-    const seen = new Set();
-    const channels = [];
-    for (const video of state.videos) {
-      if (!seen.has(video.channel)) {
-        seen.add(video.channel);
-        channels.push(video.channel);
-      }
-    }
-    return channels;
-  }
-
   // ---------------------------------------------------------------------------
   // Derived video lists
   // ---------------------------------------------------------------------------
@@ -437,37 +428,31 @@
   }
 
   function renderSidebar() {
-    const channels = getChannels();
     const searching = state.query.trim().length > 0;
-
-    if (channels.length === 0) {
-      const message = state.status === 'loading' ? 'Loading subscriptions…' : 'No channels yet';
-      els.subscriptionsList.innerHTML = `<li class="px-3 py-2 text-sm text-zinc-400">${message}</li>`;
-    } else {
-      els.subscriptionsList.innerHTML = channels.map((channel) => {
-        const active = state.channel === channel && state.view === 'home' && !searching;
-        return `
-          <li>
-            <button type="button" data-channel="${escapeHtml(channel)}" title="${escapeHtml(channel)}" class="flex h-10 w-full items-center gap-5 rounded-lg px-3 text-left text-sm transition-colors ${active ? 'bg-zinc-800 font-medium text-white' : 'text-zinc-100 hover:bg-zinc-800/70'}">
-              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${getAvatarClasses(channel)}" aria-hidden="true">${escapeHtml(getInitial(channel))}</span>
-              <span class="truncate">${escapeHtml(channel)}</span>
-            </button>
-          </li>`;
-      }).join('');
-    }
+    const atFeed = state.view === 'home' && !searching && !state.channel;
 
     // Active guide item: nothing is highlighted while watching a video.
     let activeNav = '';
-    if (state.view === 'home') {
-      if (searching) activeNav = '';
-      else if (state.section !== 'home') activeNav = state.section;
-      else if (!state.channel) activeNav = 'home';
+    let activeTopic = '';
+    if (atFeed) {
+      if (state.section !== 'home') activeNav = state.section;
+      else if (state.filter === 'all' || state.filter === 'unwatched') activeNav = 'home';
+      else activeTopic = state.filter;
     }
 
     document.querySelectorAll('[data-nav]').forEach((button) => {
       const on = button.dataset.nav === activeNav;
       button.classList.toggle('bg-zinc-800', on);
+      if (on) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+
+    document.querySelectorAll('[data-topic]').forEach((button) => {
+      const on = button.dataset.topic === activeTopic;
+      button.classList.toggle('bg-zinc-800', on);
       button.classList.toggle('text-white', on);
+      button.classList.toggle('font-medium', on);
+      button.classList.toggle('text-zinc-200', !on);
       if (on) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
@@ -686,7 +671,7 @@
     const saveLabel = saved ? `Remove “${video.title}” from Watch Later` : `Add “${video.title}” to Watch Later`;
     const quickButton = saved
       ? 'bg-white text-zinc-950 opacity-100 hover:bg-zinc-200'
-      : 'bg-black/75 text-white opacity-0 hover:bg-black/90 group-hover/card:opacity-100 group-focus-within/card:opacity-100 focus-visible:opacity-100';
+      : 'bg-black/75 text-white opacity-100 hover:bg-black/90 lg:opacity-0 lg:group-hover/card:opacity-100 lg:group-focus-within/card:opacity-100';
 
     return `
       <article
@@ -735,7 +720,7 @@
           <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${getAvatarClasses(video.channel)}" aria-hidden="true">${escapeHtml(getInitial(video.channel))}</div>
 
           <div class="min-w-0 flex-1">
-            <h3 class="line-clamp-2 text-[15px] font-medium leading-snug text-zinc-50">${title}</h3>
+            <h3 class="line-clamp-2 text-[15px] font-semibold leading-snug text-zinc-50">${title}</h3>
             <p class="mt-1 truncate text-[13px] leading-4 text-zinc-400">${channel}</p>
             <p class="mt-0.5 truncate text-[13px] leading-4 text-zinc-400">${meta}</p>
           </div>
@@ -754,16 +739,16 @@
             </button>
 
             <div class="absolute right-0 top-9 z-30 hidden w-60 rounded-xl border border-zinc-800 bg-zinc-900 py-1.5 shadow-2xl shadow-black/70" role="menu" data-menu>
-              <button type="button" role="menuitem" data-action="menu-watch-later" class="flex h-10 w-full items-center gap-4 px-4 text-left text-sm text-zinc-100 transition-colors hover:bg-zinc-800">
+              <button type="button" role="menuitem" data-action="menu-watch-later" class="flex h-10 w-full items-center gap-4 px-4 text-left text-sm text-zinc-100 outline-none transition-colors hover:bg-zinc-800 focus:bg-zinc-800">
                 <i data-lucide="${saved ? 'bookmark' : 'clock'}" class="h-[18px] w-[18px] shrink-0 text-zinc-300" aria-hidden="true"></i>
                 <span class="truncate">${saved ? 'Remove from Watch Later' : 'Save to Watch Later'}</span>
               </button>
-              <button type="button" role="menuitem" data-action="menu-watched" class="flex h-10 w-full items-center gap-4 px-4 text-left text-sm text-zinc-100 transition-colors hover:bg-zinc-800">
+              <button type="button" role="menuitem" data-action="menu-watched" class="flex h-10 w-full items-center gap-4 px-4 text-left text-sm text-zinc-100 outline-none transition-colors hover:bg-zinc-800 focus:bg-zinc-800">
                 <i data-lucide="${watched ? 'eye-off' : 'eye'}" class="h-[18px] w-[18px] shrink-0 text-zinc-300" aria-hidden="true"></i>
                 <span class="truncate">${watched ? 'Mark as Unwatched' : 'Mark as Watched'}</span>
               </button>
               <div class="my-1 border-t border-zinc-800" role="separator"></div>
-              <button type="button" role="menuitem" data-action="menu-copy" class="flex h-10 w-full items-center gap-4 px-4 text-left text-sm text-zinc-100 transition-colors hover:bg-zinc-800">
+              <button type="button" role="menuitem" data-action="menu-copy" class="flex h-10 w-full items-center gap-4 px-4 text-left text-sm text-zinc-100 outline-none transition-colors hover:bg-zinc-800 focus:bg-zinc-800">
                 <i data-lucide="link" class="h-[18px] w-[18px] shrink-0 text-zinc-300" aria-hidden="true"></i>
                 <span class="truncate">Copy Link</span>
               </button>
@@ -860,7 +845,6 @@
   function updateWatchActions(video) {
     const liked = state.liked.has(video.videoId);
     const saved = state.watchLater.has(video.videoId);
-    const subscribed = state.subscribed.has(video.channel);
 
     // Like
     els.watchLike.className = `${PILL_BASE} ${liked ? PILL_ON : PILL_OFF}`;
@@ -881,14 +865,6 @@
     els.watchYoutubeLink.className = `${PILL_BASE} ${PILL_OFF}`;
     els.watchYoutubeLink.title = 'Open this video on YouTube';
     els.watchYoutubeLink.innerHTML = '<i data-lucide="youtube" class="h-4 w-4 text-red-500" aria-hidden="true"></i><span>Open on YouTube</span>';
-
-    // Subscribe toggle
-    els.subscribeButton.className = `inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${subscribed ? 'bg-zinc-800 text-zinc-100 hover:bg-zinc-700' : 'bg-white text-zinc-950 hover:bg-zinc-200'}`;
-    els.subscribeButton.setAttribute('aria-pressed', String(subscribed));
-    els.subscribeButton.title = subscribed ? `Unsubscribe from ${video.channel}` : `Subscribe to ${video.channel}`;
-    els.subscribeButton.innerHTML = subscribed
-      ? '<i data-lucide="bell" class="h-4 w-4" aria-hidden="true"></i><span>Subscribed</span>'
-      : '<span>Subscribe</span>';
   }
 
   function renderUpNext(video) {
@@ -942,6 +918,8 @@
   function populateWatch(video) {
     els.watchTitle.textContent = video.title;
     els.watchChannel.textContent = video.channel;
+    els.watchChannel.title = `View videos from ${video.channel}`;
+    els.watchChannel.setAttribute('aria-label', `View videos from ${video.channel}`);
     els.watchAvatar.textContent = getInitial(video.channel);
     els.watchAvatar.className = `flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${getAvatarClasses(video.channel)}`;
 
@@ -1059,14 +1037,6 @@
     afterLibraryChange(liked ? 'Added to Liked videos' : 'Removed from Liked videos');
   }
 
-  function toggleSubscribed(channel) {
-    const subscribed = !state.subscribed.has(channel);
-    if (subscribed) state.subscribed.add(channel);
-    else state.subscribed.delete(channel);
-    writeStorage(STORAGE_KEYS.subscribed, JSON.stringify([...state.subscribed]));
-    afterLibraryChange(subscribed ? `Subscribed to ${channel}` : `Unsubscribed from ${channel}`);
-  }
-
   // ---------------------------------------------------------------------------
   // Routing & navigation (#watch?v=VIDEO_ID <-> feed)
   // ---------------------------------------------------------------------------
@@ -1166,6 +1136,7 @@
     state.filter = 'all';
     clearSearchInput();
     persistSection();
+    persistFilter();
     if (state.view === 'watch') {
       navigateHome();
       return;
@@ -1186,6 +1157,25 @@
     state.filter = 'all';
     clearSearchInput();
     persistSection();
+    persistFilter();
+    if (state.view === 'watch') {
+      navigateHome();
+      return;
+    }
+    closeMobileDrawer();
+    renderHome({ animate: true });
+    scrollToTopSmooth();
+  }
+
+  function selectTopic(topic) {
+    if (!Object.prototype.hasOwnProperty.call(FILTER_LABELS, topic)) return;
+    if (topic === 'all' || topic === 'unwatched') return;
+    state.section = 'home';
+    state.channel = null;
+    state.filter = topic;
+    clearSearchInput();
+    persistSection();
+    persistFilter();
     if (state.view === 'watch') {
       navigateHome();
       return;
@@ -1201,6 +1191,7 @@
     state.filter = 'all';
     clearSearchInput();
     persistSection();
+    persistFilter();
     if (state.view === 'watch') {
       navigateHome();
       return;
@@ -1221,6 +1212,7 @@
     state.query = '';
     els.searchInput.value = '';
     syncSearchUi();
+    persistFilter();
     renderHome({ animate: true });
   }
 
@@ -1242,6 +1234,7 @@
         state.channel = null;
         state.section = 'home';
         persistSection();
+        persistFilter();
         renderHome({ animate: false });
         break;
       case 'clear-channel':
@@ -1326,7 +1319,6 @@
   function syncSearchUi() {
     const hasText = els.searchInput.value.length > 0;
     setVisible(els.searchClear, hasText, 'inline-flex');
-    els.searchKbd.classList.toggle('hidden', hasText);
     els.searchKbd.classList.toggle('sm:inline-flex', !hasText);
   }
 
@@ -1400,7 +1392,7 @@
       }
     });
 
-    // Sidebar navigation + dynamic subscriptions.
+    // Sidebar navigation + topic filters.
     els.sidebar.addEventListener('click', (event) => {
       if (!(event.target instanceof Element)) return;
       const navButton = event.target.closest('[data-nav]');
@@ -1408,8 +1400,8 @@
         handleNav(navButton.dataset.nav);
         return;
       }
-      const channelButton = event.target.closest('[data-channel]');
-      if (channelButton) selectChannel(channelButton.dataset.channel);
+      const topicButton = event.target.closest('[data-topic]');
+      if (topicButton) selectTopic(topicButton.dataset.topic);
     });
 
     // Category chip bar.
@@ -1483,9 +1475,9 @@
       applyTheaterState();
     });
 
-    els.subscribeButton.addEventListener('click', () => {
+    els.watchChannel.addEventListener('click', () => {
       const video = state.view === 'watch' ? findVideo(state.activeVideoId) : null;
-      if (video) toggleSubscribed(video.channel);
+      if (video) selectChannel(video.channel);
     });
 
     els.watchLike.addEventListener('click', () => {
@@ -1585,7 +1577,7 @@
         STORAGE_KEYS.watched,
         STORAGE_KEYS.liked,
         STORAGE_KEYS.history,
-        STORAGE_KEYS.subscribed,
+        STORAGE_KEYS.filter,
       ];
       if (event.key !== null && !libraryKeys.includes(event.key)) return;
       loadLocalState();
@@ -1621,7 +1613,6 @@
       drawerBackdrop: 'drawer-backdrop',
       guideExpanded: 'guide-expanded',
       guideMini: 'guide-mini',
-      subscriptionsList: 'subscriptions-list',
       homeView: 'home-view',
       filterBar: 'filter-bar',
       feedHeader: 'feed-header',
@@ -1637,7 +1628,6 @@
       watchTitle: 'watch-title',
       watchAvatar: 'watch-avatar',
       watchChannel: 'watch-channel',
-      subscribeButton: 'subscribe-button',
       watchLike: 'watch-like',
       watchWatchLater: 'watch-watch-later',
       watchShare: 'watch-share',
