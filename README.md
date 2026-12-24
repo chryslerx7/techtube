@@ -2,11 +2,19 @@
 
 A zero-backend YouTube RSS video curator for CS/IT students, hackathon builders, and self-taught developers. No API keys, no server — just Node.js 24 and GitHub Actions.
 
-New videos are deduplicated by YouTube video ID and capped at **8 per day**. Entries are grouped by the day they were added, and all dates and times below use **Asia/Manila (UTC+8)**.
+New videos are deduplicated by YouTube video ID, auto-detected as standard videos or Shorts, and capped at **10 per day** (up to **2 new entries per run**: 1 video and 1 Short when available). Entries are grouped by the day they were added, and all dates and times below use **Asia/Manila (UTC+8)**.
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
 ### 2026-12-24
+
+- **[how to actually land a job](https://www.youtube.com/watch?v=Uq7dsKzw2zE)** — **NetworkChuck** · `Coding Vlogs` · Published 2026-12-24 06:15
+
+  how to actually land a job.
+
+- **[Silicon Valley AI Expert: Why Now Is the BEST Time to Become a Developer!](https://www.youtube.com/watch?v=mgJiABK6JaU)** — **Sajjaad Khader** · `Coding Vlogs` · Published 2026-12-24 06:00
+
+  In this video, I sit down with Anish Acharya, General Partner at a16z (Andreessen Horowitz), to break down what’s actually happening with AI, software engineering, and the tech job market.
 
 - **[\[GHW Beginners Week\] Opening Ceremony](https://www.youtube.com/watch?v=DPUHv6F1PqU)** — **Major League Hacking** · `Hackathons` · Published 2026-12-23 21:37
 

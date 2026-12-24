@@ -1,5 +1,29 @@
 [
   {
+    "videoId": "Uq7dsKzw2zE",
+    "title": "how to actually land a job",
+    "channel": "NetworkChuck",
+    "publishedAt": "2026-12-23T22:15:19+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/Uq7dsKzw2zE/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=Uq7dsKzw2zE",
+    "summary": "how to actually land a job.",
+    "category": "Coding Vlogs",
+    "type": "short",
+    "addedAt": "2026-12-24T02:12:35.905Z"
+  },
+  {
+    "videoId": "mgJiABK6JaU",
+    "title": "Silicon Valley AI Expert: Why Now Is the BEST Time to Become a Developer!",
+    "channel": "Sajjaad Khader",
+    "publishedAt": "2026-12-23T22:00:33+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/mgJiABK6JaU/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=mgJiABK6JaU",
+    "summary": "In this video, I sit down with Anish Acharya, General Partner at a16z (Andreessen Horowitz), to break down what’s actually happening with AI, software engineering, and the tech job market.",
+    "category": "Coding Vlogs",
+    "type": "video",
+    "addedAt": "2026-12-24T02:12:35.905Z"
+  },
+  {
     "videoId": "DPUHv6F1PqU",
     "title": "[GHW Beginners Week] Opening Ceremony",
     "channel": "Major League Hacking",

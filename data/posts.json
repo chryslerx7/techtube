@@ -1,0 +1,24 @@
+[
+  {
+    "id": 5353744,
+    "author": "Qiang Li",
+    "avatar": "https://media2.dev.to/dynamic/image/width=90,height=90,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Fuser%2Fprofile_image%2F4098332%2Fba68866d-f2a2-48aa-8084-7275397bd0de.png",
+    "date": "2026-12-24T02:12:24Z",
+    "title": "Pruning Search Trees for 4x4 and 5x5 Sum-Merge Number Grids",
+    "content": "LinkedIn-style sum-merge grid puzzles look tiny on paper—a 4x4 board only holds 16 numbers—yet the...",
+    "url": "https://dev.to/fenglq02/pruning-search-trees-for-4x4-and-5x5-sum-merge-number-grids-mpa",
+    "topic": "algorithms",
+    "initialLikes": 0
+  },
+  {
+    "id": 5353743,
+    "author": "embeddskills",
+    "avatar": "https://media2.dev.to/dynamic/image/width=90,height=90,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Fuser%2Fprofile_image%2F4299294%2Fa923f5c3-0d36-4a34-9e10-4f133eb863de.png",
+    "date": "2026-12-24T02:12:05Z",
+    "title": "How Can a Car Receive New Features Through a Software Update?",
+    "content": "Originally published at Embeddskills: How Can a Car Receive New Features Through a Software...",
+    "url": "https://dev.to/embeddskills_50e419edd868/how-can-a-car-receive-new-features-through-a-software-update-5bi8",
+    "topic": "automotive",
+    "initialLikes": 0
+  }
+]

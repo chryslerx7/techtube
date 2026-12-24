@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   sync:
-    name: Fetch RSS videos and update README
+    name: Fetch RSS videos, community posts, and update README
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -35,19 +35,19 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Fetch, classify, and curate videos
+      - name: Fetch, classify, and curate videos and community posts
         run: node scripts/fetch-videos.js
 
-      - name: Commit and push data/videos.json and README.md
+      - name: Commit and push data/videos.json, data/posts.json, and README.md
         run: |
           git config user.name "Jhed Sarmiento"
           git config user.email "chryslrosrmnt@gmail.com"
 
-          git add data/videos.json README.md
+          git add data/videos.json data/posts.json README.md
           if git diff --cached --quiet; then
-            echo "No changes to data/videos.json or README.md; nothing to commit."
+            echo "No changes to data/videos.json, data/posts.json, or README.md; nothing to commit."
             exit 0
           fi
 
-          git commit -m "chore: sync TechTube videos for $(TZ='Asia/Manila' date +%F)"
+          git commit -m "chore: sync TechTube videos and posts for $(TZ='Asia/Manila' date +%F)"
           git push
