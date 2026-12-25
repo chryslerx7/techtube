@@ -1,5 +1,43 @@
 [
   {
+    "videoId": "i30PWYVkfj4",
+    "title": "Christmas Build Log: What I'd Fix First — First Sale Day",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-25T19:31:38.647Z",
+    "thumbnail": "https://i.ytimg.com/vi/i30PWYVkfj4/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=i30PWYVkfj4",
+    "summary": "Christmas Build Log: What I'd Fix First — First Sale Day.",
+    "category": "Coding Vlogs",
+    "type": "short",
+    "addedAt": "2026-12-25T20:31:38.647Z"
+  },
+  {
+    "videoId": "AexOJiv_eJ8",
+    "title": "The Smartest Way to Learn With AI",
+    "channel": "Tech With Tim",
+    "publishedAt": "2026-12-25T12:00:13+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/AexOJiv_eJ8/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=AexOJiv_eJ8",
+    "summary": "Here's the smartest way to use AI while learning: treat it like a design partner, not an employee.",
+    "category": "Coding Vlogs",
+    "type": "short",
+    "addedAt": "2026-12-25T20:31:38.647Z",
+    "channelId": "UC4JX40jDee_tINbkjycV4Sg"
+  },
+  {
+    "videoId": "gXSdbOpRNUU",
+    "title": "[GHW Beginners Week] Technical Stream",
+    "channel": "Major League Hacking",
+    "publishedAt": "2026-12-23T17:17:16+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/gXSdbOpRNUU/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=gXSdbOpRNUU",
+    "summary": "Spend a week hacking with the MLH community at GHW Beginners Week!",
+    "category": "Hackathons",
+    "type": "video",
+    "addedAt": "2026-12-25T20:31:38.647Z",
+    "channelId": "UCBYaqTVeO-oQW2AlmZVj-Fg"
+  },
+  {
     "videoId": "0_EZLGsOTS8",
     "title": "Writing a project brief and letting Claude Code ship the app",
     "channel": "YouTube Shorts",

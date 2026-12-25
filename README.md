@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-26
 
+- **[Christmas Build Log: What I'd Fix First — First Sale Day](https://www.youtube.com/watch?v=i30PWYVkfj4)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-26 03:31
+
+  Christmas Build Log: What I'd Fix First — First Sale Day.
+
+- **[The Smartest Way to Learn With AI](https://www.youtube.com/watch?v=AexOJiv_eJ8)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-25 20:00
+
+  Here's the smartest way to use AI while learning: treat it like a design partner, not an employee.
+
+- **[\[GHW Beginners Week\] Technical Stream](https://www.youtube.com/watch?v=gXSdbOpRNUU)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:17
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
 - **[Writing a project brief and letting Claude Code ship the app](https://www.youtube.com/watch?v=0_EZLGsOTS8)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-26 00:42
 
   Writing a project brief and letting Claude Code ship the app.
