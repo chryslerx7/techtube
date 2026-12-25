@@ -6,6 +6,20 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2026-12-26
+
+- **[My Last Day in Seattle as a Software Engineer | Moving Out, Saying Goodbye](https://www.youtube.com/watch?v=0WT6gAB1Q7M)** — **phillip che** · `Coding Vlogs` · Published 2026-12-25 23:34
+
+  come with me through my last week in seattle as i pack up my apartment and say goodbye to my teammates before moving to new...
+
+- **[📚 A Day in the Life of a Medical Student](https://www.youtube.com/watch?v=gwbtm5Zp9as)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-25 23:34
+
+  📚 A Day in the Life of a Medical Student.
+
+- **[Local AI Explained - How to Actually Use It](https://www.youtube.com/watch?v=kb2Z0mZryNI)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-25 21:00
+
+  A few months ago I showed you how to get your first local model running, and the top comment was "okay, it's installed, now what?" This video is the answer.
+
 ### 2026-12-25
 
 - **[A day in the life of of fashion design student❤️..#bscfashiondesign #fashion](https://www.youtube.com/watch?v=2k8yp1TAdzY)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-25 00:37
