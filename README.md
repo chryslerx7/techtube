@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-26
 
+- **[Writing a project brief and letting Claude Code ship the app](https://www.youtube.com/watch?v=0_EZLGsOTS8)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-26 00:42
+
+  Writing a project brief and letting Claude Code ship the app.
+
+- **[Build a Cyberpunk Glowing Digital Clock with ZERO libraries! ⚡ #shorts](https://www.youtube.com/watch?v=c6egj1TiCG4)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-25 20:42
+
+  Build a Cyberpunk Glowing Digital Clock with ZERO libraries! ⚡.
+
+- **[\[GHW Beginners Week\] Technical Stream](https://www.youtube.com/watch?v=Yq7Qwe73zxA)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:17
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
 - **[My Last Day in Seattle as a Software Engineer | Moving Out, Saying Goodbye](https://www.youtube.com/watch?v=0WT6gAB1Q7M)** — **phillip che** · `Coding Vlogs` · Published 2026-12-25 23:34
 
   come with me through my last week in seattle as i pack up my apartment and say goodbye to my teammates before moving to new...
