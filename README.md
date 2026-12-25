@@ -8,6 +8,10 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-26
 
+- **[I asked AI to build my app 💀 #shorts](https://www.youtube.com/watch?v=8twNbNzDc30)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-26 05:50
+
+  I asked AI to build my app 💀.
+
 - **[Christmas Build Log: What I'd Fix First — First Sale Day](https://www.youtube.com/watch?v=i30PWYVkfj4)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-26 03:31
 
   Christmas Build Log: What I'd Fix First — First Sale Day.
