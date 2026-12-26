@@ -1,5 +1,42 @@
 [
   {
+    "videoId": "EQVwTWWxE7c",
+    "title": "Blog Layout in 40 Seconds | HTML CSS JS | pptinyint",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-26T19:23:54.463Z",
+    "thumbnail": "https://i.ytimg.com/vi/EQVwTWWxE7c/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=EQVwTWWxE7c",
+    "summary": "Blog Layout in 40 Seconds | HTML CSS JS | pptinyint.",
+    "category": "Coding Vlogs",
+    "type": "short",
+    "addedAt": "2026-12-26T19:24:34.463Z"
+  },
+  {
+    "videoId": "2jsmWpXrEFk",
+    "title": "I Built a QR Code Generator App in 60 Seconds | HTML CSS JavaScript",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-26T19:23:34.463Z",
+    "thumbnail": "https://i.ytimg.com/vi/2jsmWpXrEFk/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=2jsmWpXrEFk",
+    "summary": "I Built a QR Code Generator App in 60 Seconds | HTML CSS JavaScript.",
+    "category": "Project Builds",
+    "type": "short",
+    "addedAt": "2026-12-26T19:24:34.463Z"
+  },
+  {
+    "videoId": "zznug4gz0ZA",
+    "title": "[GHW Beginners Week] Sponsor Stream",
+    "channel": "Major League Hacking",
+    "publishedAt": "2026-12-23T17:16:56+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/zznug4gz0ZA/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=zznug4gz0ZA",
+    "summary": "Spend a week hacking with the MLH community at GHW Beginners Week!",
+    "category": "Hackathons",
+    "type": "video",
+    "addedAt": "2026-12-26T19:24:34.463Z",
+    "channelId": "UCBYaqTVeO-oQW2AlmZVj-Fg"
+  },
+  {
     "videoId": "4-_kauk2aM8",
     "title": "Day in the Life of a Software Engineer at Microsoft ☕💻",
     "channel": "YouTube Shorts",

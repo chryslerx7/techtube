@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-27
 
+- **[Blog Layout in 40 Seconds | HTML CSS JS | pptinyint](https://www.youtube.com/watch?v=EQVwTWWxE7c)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-27 03:23
+
+  Blog Layout in 40 Seconds \| HTML CSS JS \| pptinyint.
+
+- **[I Built a QR Code Generator App in 60 Seconds | HTML CSS JavaScript](https://www.youtube.com/watch?v=2jsmWpXrEFk)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-27 03:23
+
+  I Built a QR Code Generator App in 60 Seconds \| HTML CSS JavaScript.
+
+- **[\[GHW Beginners Week\] Sponsor Stream](https://www.youtube.com/watch?v=zznug4gz0ZA)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:16
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
 - **[Day in the Life of a Software Engineer at Microsoft ☕💻](https://www.youtube.com/watch?v=4-_kauk2aM8)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 01:01
 
   Day in the Life of a Software Engineer at Microsoft ☕💻.
