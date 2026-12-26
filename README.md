@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-27
 
+- **[What being a CS major is really like (30 seconds) #shorts #csmajor #computerscience #college](https://www.youtube.com/watch?v=cCRUSjybs9g)** — **YouTube Shorts** · `CS / IT Student Life` · Published 2026-12-27 05:44
+
+  What being a CS major is really like (30 seconds).
+
+- **[Malawi Tech Diaries | Hackathon, Conference & Travel Vlog](https://www.youtube.com/watch?v=nI7FYFiwrXs)** — **Ashleigh** · `Hackathons` · Published 2026-12-27 03:45
+
+  A trip filled with purpose, innovation, new experiences and beautiful memories ✨ From exploring a new country to participating in...
+
+- **[Learn to Code in 4 Months](https://www.youtube.com/watch?v=g6QZTois7nY)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-26 20:00
+
+  Here's the full 4-month roadmap to learn coding the right way. Month one: fundamentals and problem solving.
+
 - **[Blog Layout in 40 Seconds | HTML CSS JS | pptinyint](https://www.youtube.com/watch?v=EQVwTWWxE7c)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-27 03:23
 
   Blog Layout in 40 Seconds \| HTML CSS JS \| pptinyint.
