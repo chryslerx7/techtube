@@ -6,6 +6,20 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2026-12-27
+
+- **[Day in the Life of a Software Engineer at Microsoft ☕💻](https://www.youtube.com/watch?v=4-_kauk2aM8)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 01:01
+
+  Day in the Life of a Software Engineer at Microsoft ☕💻.
+
+- **[If Vibe Coders Flew Planes](https://www.youtube.com/watch?v=76OytI5c23E)** — **Traversy Media** · `Coding Vlogs` · Published 2026-12-26 23:25
+
+  If Vibe Coders Flew Planes.
+
+- **[AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)](https://www.youtube.com/watch?v=qi95XCEGgrA)** — **CodeWithHarry** · `Coding Vlogs` · Published 2026-12-26 19:53
+
+  Stop wasting 6 months on outdated 2021 ML syllabuses and basic "Chat with PDF" wrappers!
+
 ### 2026-12-26
 
 - **[I asked AI to build my app 💀 #shorts](https://www.youtube.com/watch?v=8twNbNzDc30)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-26 05:50
