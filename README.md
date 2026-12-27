@@ -8,6 +8,10 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-27
 
+- **[Day in the life as an Industrial Design Student](https://www.youtube.com/watch?v=g1q6WdZ3Mjk)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 08:46
+
+  Day in the life as an Industrial Design Student.
+
 - **[What being a CS major is really like (30 seconds) #shorts #csmajor #computerscience #college](https://www.youtube.com/watch?v=cCRUSjybs9g)** — **YouTube Shorts** · `CS / IT Student Life` · Published 2026-12-27 05:44
 
   What being a CS major is really like (30 seconds).
