@@ -6,6 +6,20 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2026-12-28
+
+- **[Me ON shift vs me OFF shift || life of a nursing students in the Philippines 🇵🇭 #fypシ #shorts](https://www.youtube.com/watch?v=C8FNHOKl5OY)** — **YouTube Shorts** · `CS / IT Student Life` · Published 2026-12-27 23:53
+
+  Me ON shift vs me OFF shift \|\| life of a nursing students in the Philippines 🇵🇭.
+
+- **[Anthropic is being weird again...](https://www.youtube.com/watch?v=1O_OzyG6AuQ)** — **Theo - t3.gg** · `Coding Vlogs` · Published 2026-12-27 21:00
+
+  In another world, we'd be asking why Dario is so cool but instead we're trying to get them to stop being weird.
+
+- **[Everyone's Wrong About This Job](https://www.youtube.com/watch?v=LDRn1Nb6p9I)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-27 20:00
+
+  What does an AI engineer actually do? It's the most hyped job title in tech and also the most misunderstood.
+
 ### 2026-12-27
 
 - **[Day in the life as an Industrial Design Student](https://www.youtube.com/watch?v=g1q6WdZ3Mjk)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 08:46
