@@ -8,6 +8,10 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-28
 
+- **[A Day in My Life as a 23-Year-Old Software Engineer in London](https://www.youtube.com/watch?v=d3hwua08vPc)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-28 03:12
+
+  A Day in My Life as a 23-Year-Old Software Engineer in London.
+
 - **[A Day in My Life as a Nigerian University Student 🎓 | Student Vlog; Nnamdi Azikiwe University](https://www.youtube.com/watch?v=8W40OBxJkVM)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 21:41
 
   A Day in My Life as a Nigerian University Student 🎓 \| Student Vlog; Nnamdi Azikiwe University.
