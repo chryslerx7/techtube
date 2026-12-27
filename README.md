@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-28
 
+- **[A Day in My Life as a Nigerian University Student 🎓 | Student Vlog; Nnamdi Azikiwe University](https://www.youtube.com/watch?v=8W40OBxJkVM)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 21:41
+
+  A Day in My Life as a Nigerian University Student 🎓 \| Student Vlog; Nnamdi Azikiwe University.
+
+- **[A Day in My Life as a Quantum Computing PhD Student](https://www.youtube.com/watch?v=ICSv2GFrSKM)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 18:41
+
+  A Day in My Life as a Quantum Computing PhD Student.
+
+- **[\[GHW Beginners Week\] Sponsor Stream](https://www.youtube.com/watch?v=ujiKBEFqB18)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:16
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
 - **[I KNOW this is ur routine if ur cs](https://www.youtube.com/watch?v=UijbpkV5yQE)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-27 23:03
 
   I KNOW this is ur routine if ur cs.
