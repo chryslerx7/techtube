@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-28
 
+- **[I KNOW this is ur routine if ur cs](https://www.youtube.com/watch?v=UijbpkV5yQE)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-27 23:03
+
+  I KNOW this is ur routine if ur cs.
+
+- **[The Art Student Who Beats PhDs at Hackathons Just Landed $100K From a Dragon! #mypip](https://www.youtube.com/watch?v=44ieZXlZU9U)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-27 19:03
+
+  The Art Student Who Beats PhDs at Hackathons Just Landed $100K From a Dragon!
+
+- **[\[GHW Beginners Week\] Technical Stream](https://www.youtube.com/watch?v=0bbxDVprfnw)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:16
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
 - **[Me ON shift vs me OFF shift || life of a nursing students in the Philippines 🇵🇭 #fypシ #shorts](https://www.youtube.com/watch?v=C8FNHOKl5OY)** — **YouTube Shorts** · `CS / IT Student Life` · Published 2026-12-27 23:53
 
   Me ON shift vs me OFF shift \|\| life of a nursing students in the Philippines 🇵🇭.
