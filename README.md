@@ -6,7 +6,161 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2026-12-28
+
+- **[A Day in My Life as a 23-Year-Old Software Engineer in London](https://www.youtube.com/watch?v=d3hwua08vPc)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-28 03:12
+
+  A Day in My Life as a 23-Year-Old Software Engineer in London.
+
+- **[A Day in My Life as a Nigerian University Student 🎓 | Student Vlog; Nnamdi Azikiwe University](https://www.youtube.com/watch?v=8W40OBxJkVM)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 21:41
+
+  A Day in My Life as a Nigerian University Student 🎓 \| Student Vlog; Nnamdi Azikiwe University.
+
+- **[A Day in My Life as a Quantum Computing PhD Student](https://www.youtube.com/watch?v=ICSv2GFrSKM)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 18:41
+
+  A Day in My Life as a Quantum Computing PhD Student.
+
+- **[\[GHW Beginners Week\] Sponsor Stream](https://www.youtube.com/watch?v=ujiKBEFqB18)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:16
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
+- **[I KNOW this is ur routine if ur cs](https://www.youtube.com/watch?v=UijbpkV5yQE)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-27 23:03
+
+  I KNOW this is ur routine if ur cs.
+
+- **[The Art Student Who Beats PhDs at Hackathons Just Landed $100K From a Dragon! #mypip](https://www.youtube.com/watch?v=44ieZXlZU9U)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-27 19:03
+
+  The Art Student Who Beats PhDs at Hackathons Just Landed $100K From a Dragon!
+
+- **[\[GHW Beginners Week\] Technical Stream](https://www.youtube.com/watch?v=0bbxDVprfnw)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:16
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
+- **[Me ON shift vs me OFF shift || life of a nursing students in the Philippines 🇵🇭 #fypシ #shorts](https://www.youtube.com/watch?v=C8FNHOKl5OY)** — **YouTube Shorts** · `CS / IT Student Life` · Published 2026-12-27 23:53
+
+  Me ON shift vs me OFF shift \|\| life of a nursing students in the Philippines 🇵🇭.
+
+- **[Anthropic is being weird again...](https://www.youtube.com/watch?v=1O_OzyG6AuQ)** — **Theo - t3.gg** · `Coding Vlogs` · Published 2026-12-27 21:00
+
+  In another world, we'd be asking why Dario is so cool but instead we're trying to get them to stop being weird.
+
+- **[Everyone's Wrong About This Job](https://www.youtube.com/watch?v=LDRn1Nb6p9I)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-27 20:00
+
+  What does an AI engineer actually do? It's the most hyped job title in tech and also the most misunderstood.
+
+### 2026-12-27
+
+- **[Day in the life as an Industrial Design Student](https://www.youtube.com/watch?v=g1q6WdZ3Mjk)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 08:46
+
+  Day in the life as an Industrial Design Student.
+
+- **[What being a CS major is really like (30 seconds) #shorts #csmajor #computerscience #college](https://www.youtube.com/watch?v=cCRUSjybs9g)** — **YouTube Shorts** · `CS / IT Student Life` · Published 2026-12-27 05:44
+
+  What being a CS major is really like (30 seconds).
+
+- **[Malawi Tech Diaries | Hackathon, Conference & Travel Vlog](https://www.youtube.com/watch?v=nI7FYFiwrXs)** — **Ashleigh** · `Hackathons` · Published 2026-12-27 03:45
+
+  A trip filled with purpose, innovation, new experiences and beautiful memories ✨ From exploring a new country to participating in...
+
+- **[Learn to Code in 4 Months](https://www.youtube.com/watch?v=g6QZTois7nY)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-26 20:00
+
+  Here's the full 4-month roadmap to learn coding the right way. Month one: fundamentals and problem solving.
+
+- **[Blog Layout in 40 Seconds | HTML CSS JS | pptinyint](https://www.youtube.com/watch?v=EQVwTWWxE7c)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-27 03:23
+
+  Blog Layout in 40 Seconds \| HTML CSS JS \| pptinyint.
+
+- **[I Built a QR Code Generator App in 60 Seconds | HTML CSS JavaScript](https://www.youtube.com/watch?v=2jsmWpXrEFk)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-27 03:23
+
+  I Built a QR Code Generator App in 60 Seconds \| HTML CSS JavaScript.
+
+- **[\[GHW Beginners Week\] Sponsor Stream](https://www.youtube.com/watch?v=zznug4gz0ZA)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:16
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
+- **[Day in the Life of a Software Engineer at Microsoft ☕💻](https://www.youtube.com/watch?v=4-_kauk2aM8)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-27 01:01
+
+  Day in the Life of a Software Engineer at Microsoft ☕💻.
+
+- **[If Vibe Coders Flew Planes](https://www.youtube.com/watch?v=76OytI5c23E)** — **Traversy Media** · `Coding Vlogs` · Published 2026-12-26 23:25
+
+  If Vibe Coders Flew Planes.
+
+- **[AI Engineer Roadmap 2027: Stop Learning ML First (6-Month Plan)](https://www.youtube.com/watch?v=qi95XCEGgrA)** — **CodeWithHarry** · `Coding Vlogs` · Published 2026-12-26 19:53
+
+  Stop wasting 6 months on outdated 2021 ML syllabuses and basic "Chat with PDF" wrappers!
+
+### 2026-12-26
+
+- **[I asked AI to build my app 💀 #shorts](https://www.youtube.com/watch?v=8twNbNzDc30)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-26 05:50
+
+  I asked AI to build my app 💀.
+
+- **[Christmas Build Log: What I'd Fix First — First Sale Day](https://www.youtube.com/watch?v=i30PWYVkfj4)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-26 03:31
+
+  Christmas Build Log: What I'd Fix First — First Sale Day.
+
+- **[The Smartest Way to Learn With AI](https://www.youtube.com/watch?v=AexOJiv_eJ8)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-25 20:00
+
+  Here's the smartest way to use AI while learning: treat it like a design partner, not an employee.
+
+- **[\[GHW Beginners Week\] Technical Stream](https://www.youtube.com/watch?v=gXSdbOpRNUU)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:17
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
+- **[Writing a project brief and letting Claude Code ship the app](https://www.youtube.com/watch?v=0_EZLGsOTS8)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-26 00:42
+
+  Writing a project brief and letting Claude Code ship the app.
+
+- **[Build a Cyberpunk Glowing Digital Clock with ZERO libraries! ⚡ #shorts](https://www.youtube.com/watch?v=c6egj1TiCG4)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-25 20:42
+
+  Build a Cyberpunk Glowing Digital Clock with ZERO libraries! ⚡.
+
+- **[\[GHW Beginners Week\] Technical Stream](https://www.youtube.com/watch?v=Yq7Qwe73zxA)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:17
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
+- **[My Last Day in Seattle as a Software Engineer | Moving Out, Saying Goodbye](https://www.youtube.com/watch?v=0WT6gAB1Q7M)** — **phillip che** · `Coding Vlogs` · Published 2026-12-25 23:34
+
+  come with me through my last week in seattle as i pack up my apartment and say goodbye to my teammates before moving to new...
+
+- **[📚 A Day in the Life of a Medical Student](https://www.youtube.com/watch?v=gwbtm5Zp9as)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-25 23:34
+
+  📚 A Day in the Life of a Medical Student.
+
+- **[Local AI Explained - How to Actually Use It](https://www.youtube.com/watch?v=kb2Z0mZryNI)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-25 21:00
+
+  A few months ago I showed you how to get your first local model running, and the top comment was "okay, it's installed, now what?" This video is the answer.
+
 ### 2026-12-25
+
+- **[A day in the life of of fashion design student❤️..#bscfashiondesign #fashion](https://www.youtube.com/watch?v=2k8yp1TAdzY)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-25 00:37
+
+  A day in the life of of fashion design student❤️..
+
+- **[How I'm Using My 2x Claude Usage Bonus](https://www.youtube.com/watch?v=vndWIXZtD1A)** — **Theo - t3.gg** · `Coding Vlogs` · Published 2026-12-25 00:46
+
+  The Claude team is giving everyone a 2x Usage run through the new year so lets break down how you can use it to maximize your work before it goes away.
+
+- **[Big ideas. Bold code. One Hackathon.](https://www.youtube.com/watch?v=u-2tlPqJRXc)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-25 00:42
+
+  Big ideas. Bold code. One Hackathon.
+
+- **[The “real” side of hackathons! 😴 Which side you are on? | @HackBriven](https://www.youtube.com/watch?v=OC1T_h8GXiU)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-24 16:42
+
+  The “real” side of hackathons! 😴 Which side you are on? \| @HackBriven.
+
+- **[How to Use AI Without Getting Worse](https://www.youtube.com/watch?v=6cARWwMAAYk)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-24 20:00
+
+  When should you start using coding agents like Claude Code or Codex, and how do you avoid them making you worse? Only use them inside a git repo with tests already in place.
+
+- **[signing up for the hackathon for the prize? no. free food and swag.](https://www.youtube.com/watch?v=WThVW2u6ok4)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-24 19:29
+
+  signing up for the hackathon for the prize? no. free food and swag.
+
+- **[How The Web Works & Why It's Important When Building With AI](https://www.youtube.com/watch?v=ciaK4u1QF8o)** — **Traversy Media** · `Coding Vlogs` · Published 2026-12-24 01:23
+
+  What actually happens between typing a URL and seeing the page? This is a visual walkthrough of how the web works, step by step.
 
 - **[Build Something Tonight. I'm Building Too 💻 | 1 Hour Vibe Coding With Me](https://www.youtube.com/watch?v=5CU9ZhmDkJQ)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-25 08:00
 
