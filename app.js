@@ -928,7 +928,7 @@
 
     return `
       <article
-        class="group/short relative aspect-[9/16] rounded-xl overflow-hidden bg-zinc-900 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/70${animationClass}"
+        class="group/short relative aspect-[9/16] w-[150px] shrink-0 snap-start rounded-xl overflow-hidden bg-zinc-900 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:w-[170px] lg:w-[180px]${animationClass}"
         ${animationStyle}
         tabindex="0"
         role="link"
