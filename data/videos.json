@@ -1,5 +1,42 @@
 [
   {
+    "videoId": "LJXg9yqONI0",
+    "title": "Stop watching coding tutorials. Build these instead",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-28T18:00:02.130Z",
+    "thumbnail": "https://i.ytimg.com/vi/LJXg9yqONI0/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=LJXg9yqONI0",
+    "summary": "Stop watching coding tutorials. Build these instead.",
+    "category": "Coding Vlogs",
+    "type": "short",
+    "addedAt": "2026-12-28T20:00:02.130Z"
+  },
+  {
+    "videoId": "2LkKOZDc8Ks",
+    "title": "day 5 creating your first cargo project #shorts",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-28T15:00:02.130Z",
+    "thumbnail": "https://i.ytimg.com/vi/2LkKOZDc8Ks/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=2LkKOZDc8Ks",
+    "summary": "day 5 creating your first cargo project.",
+    "category": "Project Builds",
+    "type": "short",
+    "addedAt": "2026-12-28T20:00:02.130Z"
+  },
+  {
+    "videoId": "eKJ6YlHETGw",
+    "title": "Building My Own Minimalist Food & Coffee App | no talking, chill coding vlog",
+    "channel": "Noah McClung",
+    "publishedAt": "2026-12-26T20:00:02.130Z",
+    "thumbnail": "https://i.ytimg.com/vi/eKJ6YlHETGw/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=eKJ6YlHETGw",
+    "summary": "A chill coding vlog where I build my own minimalist food & coffee app; meal prep, calorie tracking, daily coffee recs, and recipe...",
+    "category": "Coding Vlogs",
+    "type": "video",
+    "addedAt": "2026-12-28T20:00:02.130Z",
+    "channelId": "UCHeUOBKn0Pb2ZwIyHUAtenw"
+  },
+  {
     "videoId": "SMoFpk7cntA",
     "title": "Text turns to Smoke? (CSS Tutorial)",
     "channel": "Code with Ania Kubów",

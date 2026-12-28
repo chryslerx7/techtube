@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-29
 
+- **[Stop watching coding tutorials. Build these instead](https://www.youtube.com/watch?v=LJXg9yqONI0)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-29 02:00
+
+  Stop watching coding tutorials. Build these instead.
+
+- **[day 5 creating your first cargo project #shorts](https://www.youtube.com/watch?v=2LkKOZDc8Ks)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-28 23:00
+
+  day 5 creating your first cargo project.
+
+- **[Building My Own Minimalist Food & Coffee App | no talking, chill coding vlog](https://www.youtube.com/watch?v=eKJ6YlHETGw)** — **Noah McClung** · `Coding Vlogs` · Published 2026-12-27 04:00
+
+  A chill coding vlog where I build my own minimalist food & coffee app; meal prep, calorie tracking, daily coffee recs, and recipe...
+
 - **[Text turns to Smoke? (CSS Tutorial)](https://www.youtube.com/watch?v=SMoFpk7cntA)** — **Code with Ania Kubów** · `Project Builds` · Published 2026-12-29 00:03
 
   Text turns to Smoke? (CSS Tutorial).
