@@ -6,6 +6,20 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2026-12-29
+
+- **[Text turns to Smoke? (CSS Tutorial)](https://www.youtube.com/watch?v=SMoFpk7cntA)** — **Code with Ania Kubów** · `Project Builds` · Published 2026-12-29 00:03
+
+  Text turns to Smoke? (CSS Tutorial).
+
+- **[Day in the Life of a Software Engineer in Toronto 🇨🇦](https://www.youtube.com/watch?v=SpDBS5-sBak)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-28 22:41
+
+  Day in the Life of a Software Engineer in Toronto 🇨🇦.
+
+- **[A Realistic Day in the Life of a Software Engineer in Toronto 🇨🇦](https://www.youtube.com/watch?v=nAJsvJgFzSQ)** — **Athef AK** · `Day in the Life` · Published 2026-12-28 06:41
+
+  A Realistic Day in the Life of a Software Engineer in Toronto 🇨🇦.
+
 ### 2026-12-28
 
 - **[A Day in My Life as a 23-Year-Old Software Engineer in London](https://www.youtube.com/watch?v=d3hwua08vPc)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-28 03:12
