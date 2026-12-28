@@ -1,5 +1,43 @@
 [
   {
+    "videoId": "uKyhMKIUpzU",
+    "title": "Day in My Life as a Software Engineer and Creator | Get To Know Me",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-28T22:15:55.311Z",
+    "thumbnail": "https://i.ytimg.com/vi/uKyhMKIUpzU/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=uKyhMKIUpzU",
+    "summary": "Day in My Life as a Software Engineer and Creator | Get To Know Me.",
+    "category": "Day in the Life",
+    "type": "short",
+    "addedAt": "2026-12-28T22:24:55.311Z"
+  },
+  {
+    "videoId": "Q_J11zTVPx8",
+    "title": "\"REAL software doesn't use AI code\"",
+    "channel": "ForrestKnight",
+    "publishedAt": "2026-12-28T22:00:23+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/Q_J11zTVPx8/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=Q_J11zTVPx8",
+    "summary": "\"REAL software doesn't use AI code\".",
+    "category": "Coding Vlogs",
+    "type": "short",
+    "addedAt": "2026-12-28T22:24:55.311Z",
+    "channelId": "UC2WHjPDvbE6O328n17ZGcfg"
+  },
+  {
+    "videoId": "8-XaykXlqR0",
+    "title": "day as a FAANG software engineer in Japan | meetings, code, ramen, productivity 🍵💻",
+    "channel": "Tina Chi",
+    "publishedAt": "2026-12-28T08:24:55.311Z",
+    "thumbnail": "https://i.ytimg.com/vi/8-XaykXlqR0/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=8-XaykXlqR0",
+    "summary": "Welcome back to another video. Today, I am in Japan working remotely and eating 7/11 in between work.",
+    "category": "Coding Vlogs",
+    "type": "video",
+    "addedAt": "2026-12-28T22:24:55.311Z",
+    "channelId": "UCnuU7fr3ItCTHIYQAwXl2vw"
+  },
+  {
     "videoId": "LJXg9yqONI0",
     "title": "Stop watching coding tutorials. Build these instead",
     "channel": "YouTube Shorts",

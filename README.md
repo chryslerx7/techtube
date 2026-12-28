@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-29
 
+- **[Day in My Life as a Software Engineer and Creator | Get To Know Me](https://www.youtube.com/watch?v=uKyhMKIUpzU)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-29 06:15
+
+  Day in My Life as a Software Engineer and Creator \| Get To Know Me.
+
+- **["REAL software doesn't use AI code"](https://www.youtube.com/watch?v=Q_J11zTVPx8)** — **ForrestKnight** · `Coding Vlogs` · Published 2026-12-29 06:00
+
+  "REAL software doesn't use AI code".
+
+- **[day as a FAANG software engineer in Japan | meetings, code, ramen, productivity 🍵💻](https://www.youtube.com/watch?v=8-XaykXlqR0)** — **Tina Chi** · `Coding Vlogs` · Published 2026-12-28 16:24
+
+  Welcome back to another video. Today, I am in Japan working remotely and eating 7/11 in between work.
+
 - **[Stop watching coding tutorials. Build these instead](https://www.youtube.com/watch?v=LJXg9yqONI0)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-29 02:00
 
   Stop watching coding tutorials. Build these instead.
