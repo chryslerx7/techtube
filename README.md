@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-30
 
+- **[💻 Learning to Code: Building 4 JavaScript Projects](https://www.youtube.com/watch?v=cDbw7HfX5qw)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-30 02:56
+
+  💻 Learning to Code: Building 4 JavaScript Projects.
+
+- **[Building Projects I Once Thought I Couldn’t Build 💻🚀 #Shorts #softwaredevelopment #patricode #fyp](https://www.youtube.com/watch?v=_VgfF89b5mw)** — **YouTube Shorts** · `Project Builds` · Published 2026-12-30 00:56
+
+  Building Projects I Once Thought I Couldn’t Build 💻🚀.
+
+- **[Please stop using SSH](https://www.youtube.com/watch?v=iG5mGnMM0zc)** — **Theo - t3.gg** · `Coding Vlogs` · Published 2026-12-29 08:20
+
+  SSH has been the standard for years but now that Agents do the majority of coding, does it even have a place anymore?
+
 - **[How to Build Coding Projects (That Are Worth Putting on Your Resume)](https://www.youtube.com/watch?v=tqgOVsfeJMs)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-30 01:00
 
   How to Build Coding Projects (That Are Worth Putting on Your Resume).
