@@ -8,6 +8,10 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-29
 
+- **[Who Is This Hackathon For? #Shorts](https://www.youtube.com/watch?v=JdkssmByT1M)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-29 02:10
+
+  Who Is This Hackathon For?
+
 - **[Day in My Life as a Software Engineer and Creator | Get To Know Me](https://www.youtube.com/watch?v=uKyhMKIUpzU)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-29 06:15
 
   Day in My Life as a Software Engineer and Creator \| Get To Know Me.
