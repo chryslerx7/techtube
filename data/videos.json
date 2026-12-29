@@ -1,5 +1,42 @@
 [
   {
+    "videoId": "eAuxVNYgrj8",
+    "title": "Hackathon with no laptops: come with me",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-29T21:00:37.381Z",
+    "thumbnail": "https://i.ytimg.com/vi/eAuxVNYgrj8/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=eAuxVNYgrj8",
+    "summary": "Hackathon with no laptops: come with me.",
+    "category": "Hackathons",
+    "type": "short",
+    "addedAt": "2026-12-29T21:48:37.381Z"
+  },
+  {
+    "videoId": "ovX8sj2bKYw",
+    "title": "Should My Child Still Study Computer Science? #shorts #college",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-29T21:00:37.381Z",
+    "thumbnail": "https://i.ytimg.com/vi/ovX8sj2bKYw/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=ovX8sj2bKYw",
+    "summary": "Should My Child Still Study Computer Science?",
+    "category": "CS / IT Student Life",
+    "type": "short",
+    "addedAt": "2026-12-29T21:48:37.381Z"
+  },
+  {
+    "videoId": "9JF3NBvC6ts",
+    "title": "[GHW Beginners Week] Closing Ceremony",
+    "channel": "Major League Hacking",
+    "publishedAt": "2026-12-23T17:13:35+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/9JF3NBvC6ts/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=9JF3NBvC6ts",
+    "summary": "Spend a week hacking with the MLH community at GHW Beginners Week!",
+    "category": "Hackathons",
+    "type": "video",
+    "addedAt": "2026-12-29T21:48:37.381Z",
+    "channelId": "UCBYaqTVeO-oQW2AlmZVj-Fg"
+  },
+  {
     "videoId": "cDbw7HfX5qw",
     "title": "💻 Learning to Code: Building 4 JavaScript Projects",
     "channel": "YouTube Shorts",

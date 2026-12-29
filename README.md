@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-30
 
+- **[Hackathon with no laptops: come with me](https://www.youtube.com/watch?v=eAuxVNYgrj8)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-30 05:00
+
+  Hackathon with no laptops: come with me.
+
+- **[Should My Child Still Study Computer Science? #shorts #college](https://www.youtube.com/watch?v=ovX8sj2bKYw)** — **YouTube Shorts** · `CS / IT Student Life` · Published 2026-12-30 05:00
+
+  Should My Child Still Study Computer Science?
+
+- **[\[GHW Beginners Week\] Closing Ceremony](https://www.youtube.com/watch?v=9JF3NBvC6ts)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:13
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
 - **[💻 Learning to Code: Building 4 JavaScript Projects](https://www.youtube.com/watch?v=cDbw7HfX5qw)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-30 02:56
 
   💻 Learning to Code: Building 4 JavaScript Projects.
