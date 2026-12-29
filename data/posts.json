@@ -1,5 +1,46 @@
 [
   {
+    "id": "Ugkx0GNgFMujIx9m60X3Ym49SDVhBxCVHA0g",
+    "author": "Web Dev Simplified",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nO3F7DfVXaf6wsHPS_hF327ggeWUCwZSELb5DCWBL1aw=s76-c-k-c0x00ffffff-no-rj-mo",
+    "date": "1 year ago",
+    "content": "I am working on some more authorization and permissions content and I need your help. What do you struggle with the most when it comes to authorization/permissions and what do you feel isn't being covered by any other tutorials/videos?",
+    "image": "https://yt3.ggpht.com/6kuP5uFxkdX-mH5tO9K_Gm4SV4jjy3bT3NCYqpvVM6mN_-0WxavaeS4gN-ZfINFnyE12UHjbPSz94Q=s500-c-fcrop64=1,10580000f68fffff-rw-nd-v1",
+    "pollOptions": [],
+    "url": "https://youtube.com/post/Ugkx0GNgFMujIx9m60X3Ym49SDVhBxCVHA0g",
+    "initialLikes": 543
+  },
+  {
+    "id": "UgkxW9riCoAKsBMZJ95wjd59l9qzMVxvCYjN",
+    "author": "Web Dev Simplified",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nO3F7DfVXaf6wsHPS_hF327ggeWUCwZSELb5DCWBL1aw=s76-c-k-c0x00ffffff-no-rj-mo",
+    "date": "1 year ago",
+    "content": "Would you be interested in watching a video where I review someone else's code and talk about the good, bad, and ugly of it while giving suggestions on how to improve things like code readability, maintainability, etc?",
+    "image": "",
+    "pollOptions": [
+      "YES! I would love to watch this.",
+      "Meh. I don't really care.",
+      "No! I wouldn't watch this."
+    ],
+    "url": "https://youtube.com/post/UgkxW9riCoAKsBMZJ95wjd59l9qzMVxvCYjN",
+    "initialLikes": 192
+  },
+  {
+    "id": "Ugkx6wzKEwyhP7-oI2trt8aW63r31OurYona",
+    "author": "Web Dev Simplified",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nO3F7DfVXaf6wsHPS_hF327ggeWUCwZSELb5DCWBL1aw=s76-c-k-c0x00ffffff-no-rj-mo",
+    "date": "1 year ago",
+    "content": "I am currently working on a massive Better Auth video that covers everything you need to know about Better Auth. If you have any Better Auth topics you want me to cover please let me know in the comments.\n\nAlso, let me know how interested you are in Better Auth.",
+    "image": "",
+    "pollOptions": [
+      "I Cannot Wait!",
+      "Meh!",
+      "I Won't Use Better Auth"
+    ],
+    "url": "https://youtube.com/post/Ugkx6wzKEwyhP7-oI2trt8aW63r31OurYona",
+    "initialLikes": 196
+  },
+  {
     "id": "UgkxkSfRVRGlgrxcWE1CEcDb7FlapMuBQajS",
     "author": "Web Dev Simplified",
     "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nO3F7DfVXaf6wsHPS_hF327ggeWUCwZSELb5DCWBL1aw=s76-c-k-c0x00ffffff-no-rj-mo",
