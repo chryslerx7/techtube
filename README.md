@@ -8,6 +8,10 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-30
 
+- **[Hackathon demo breaking? That is not the problem](https://www.youtube.com/watch?v=Am1SxF9wdy8)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-30 06:31
+
+  Hackathon demo breaking? That is not the problem.
+
 - **[Hackathon with no laptops: come with me](https://www.youtube.com/watch?v=eAuxVNYgrj8)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-30 05:00
 
   Hackathon with no laptops: come with me.
