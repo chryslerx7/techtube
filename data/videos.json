@@ -1,5 +1,43 @@
 [
   {
+    "videoId": "tqgOVsfeJMs",
+    "title": "How to Build Coding Projects (That Are Worth Putting on Your Resume)",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2026-12-29T17:00:54.458Z",
+    "thumbnail": "https://i.ytimg.com/vi/tqgOVsfeJMs/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=tqgOVsfeJMs",
+    "summary": "How to Build Coding Projects (That Are Worth Putting on Your Resume).",
+    "category": "Coding Vlogs",
+    "type": "short",
+    "addedAt": "2026-12-29T17:14:54.458Z"
+  },
+  {
+    "videoId": "hBupcOWB5pc",
+    "title": "Computer Science Secret Websites! #cs #compsci",
+    "channel": "Sajjaad Khader",
+    "publishedAt": "2026-12-29T17:00:04+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/hBupcOWB5pc/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=hBupcOWB5pc",
+    "summary": "Computer Science Secret Websites!",
+    "category": "Project Builds",
+    "type": "short",
+    "addedAt": "2026-12-29T17:14:54.458Z",
+    "channelId": "UC7zZ2-Q_oxbUaoMVL0z51wg"
+  },
+  {
+    "videoId": "N4kxczBCJMU",
+    "title": "How to Run Uncensored AI Models Locally",
+    "channel": "Tech With Tim",
+    "publishedAt": "2026-12-29T13:38:01+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/N4kxczBCJMU/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=N4kxczBCJMU",
+    "summary": "In this video I show you how to run an uncensored AI model on your own computer for free, using Ollama.",
+    "category": "Coding Vlogs",
+    "type": "video",
+    "addedAt": "2026-12-29T17:14:54.458Z",
+    "channelId": "UC4JX40jDee_tINbkjycV4Sg"
+  },
+  {
     "videoId": "JdkssmByT1M",
     "title": "Who Is This Hackathon For? #Shorts",
     "channel": "YouTube Shorts",

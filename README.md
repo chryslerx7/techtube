@@ -6,6 +6,20 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2026-12-30
+
+- **[How to Build Coding Projects (That Are Worth Putting on Your Resume)](https://www.youtube.com/watch?v=tqgOVsfeJMs)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-30 01:00
+
+  How to Build Coding Projects (That Are Worth Putting on Your Resume).
+
+- **[Computer Science Secret Websites! #cs #compsci](https://www.youtube.com/watch?v=hBupcOWB5pc)** — **Sajjaad Khader** · `Project Builds` · Published 2026-12-30 01:00
+
+  Computer Science Secret Websites!
+
+- **[How to Run Uncensored AI Models Locally](https://www.youtube.com/watch?v=N4kxczBCJMU)** — **Tech With Tim** · `Coding Vlogs` · Published 2026-12-29 21:38
+
+  In this video I show you how to run an uncensored AI model on your own computer for free, using Ollama.
+
 ### 2026-12-29
 
 - **[Who Is This Hackathon For? #Shorts](https://www.youtube.com/watch?v=JdkssmByT1M)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-29 02:10
