@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-31
 
+- **[📚 A Day in the Life of an Oxford Student](https://www.youtube.com/watch?v=t9p-FpDbf94)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-31 02:28
+
+  📚 A Day in the Life of an Oxford Student.
+
+- **[day in my life as a cosmo student (nyc vlog & ai doom)](https://www.youtube.com/watch?v=feyjHvYvYsk)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-31 01:28
+
+  day in my life as a cosmo student (nyc vlog & ai doom).
+
+- **[We Made Something Crazy for 2027 | Nitro | Dropping on 1 Jan 2027!](https://www.youtube.com/watch?v=WYir6r13-iE)** — **CodeWithHarry** · `Coding Vlogs` · Published 2026-12-30 20:38
+
+  He showed up to a 1000cc Grand Finale on a Splendor.. Everyone thought the race was over…
+
 - **[Main Bas Dekhne Gayi Thi, Us Hackathon Ne Sab Badal Diya 💻](https://www.youtube.com/watch?v=GrToYyC1gzE)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-30 22:59
 
   Main Bas Dekhne Gayi Thi, Us Hackathon Ne Sab Badal Diya 💻.
