@@ -8,6 +8,10 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-31
 
+- **[What I'd Learn Instead of Coding in 2027](https://www.youtube.com/watch?v=8i130GzFW4U)** — **Sajjaad Khader** · `Coding Vlogs` · Published 2026-12-31 06:00
+
+  In this video, I break down the 3 most valuable skills to learn instead of coding in 2027: system design, cybersecurity, and AI evaluations and model routing.
+
 - **[how i spent my day 💻☕ #dayinthelife #studyvlog (Day 385 of 1000)](https://www.youtube.com/watch?v=rJRaMwIjYKM)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-31 01:17
 
   how i spent my day 💻☕ (Day 385 of 1000).
