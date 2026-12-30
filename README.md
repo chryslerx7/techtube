@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2026-12-31
 
+- **[how i spent my day 💻☕ #dayinthelife #studyvlog (Day 385 of 1000)](https://www.youtube.com/watch?v=rJRaMwIjYKM)** — **YouTube Shorts** · `Coding Vlogs` · Published 2026-12-31 01:17
+
+  how i spent my day 💻☕ (Day 385 of 1000).
+
+- **[A day in life of software engineer #asmr #trending #software #lifestyle #vlog](https://www.youtube.com/watch?v=2Qn-sQTErj8)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-30 23:17
+
+  A day in life of software engineer.
+
+- **[A Realistic Day in the Life of a Software Engineer in Japan | Living Alone in My 20s](https://www.youtube.com/watch?v=ouNQ3z8f7wo)** — **Naolife** · `Day in the Life` · Published 2026-12-30 21:17
+
+  A Realistic Day in the Life of a Software Engineer in Japan \| Living Alone in My 20s.
+
 - **[📚 A Day in the Life of an Oxford Student](https://www.youtube.com/watch?v=t9p-FpDbf94)** — **YouTube Shorts** · `Day in the Life` · Published 2026-12-31 02:28
 
   📚 A Day in the Life of an Oxford Student.
