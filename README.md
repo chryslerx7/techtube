@@ -6,6 +6,20 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2026-12-31
+
+- **[Main Bas Dekhne Gayi Thi, Us Hackathon Ne Sab Badal Diya 💻](https://www.youtube.com/watch?v=GrToYyC1gzE)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-30 22:59
+
+  Main Bas Dekhne Gayi Thi, Us Hackathon Ne Sab Badal Diya 💻.
+
+- **[How to Build Apps By Talking (Claude + Typeless + Soundcore Work Tutorial)](https://www.youtube.com/watch?v=OfIBXrd06eI)** — **Code with Ania Kubów** · `Project Builds` · Published 2026-12-30 22:00
+
+  Featured Deals & Sponsors. Pair your soundcore Work with the Typeless desktop app to claim $50 in Typeless Pro credit.
+
+- **[The calmest hackathon team sits in a hot tub | Runthrough](https://www.youtube.com/watch?v=U68Cb2fCu9Q)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-30 21:59
+
+  The calmest hackathon team sits in a hot tub \| Runthrough.
+
 ### 2026-12-30
 
 - **[Hackathon demo breaking? That is not the problem](https://www.youtube.com/watch?v=Am1SxF9wdy8)** — **YouTube Shorts** · `Hackathons` · Published 2026-12-30 06:31
