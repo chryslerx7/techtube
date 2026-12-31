@@ -8,6 +8,10 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2027-01-01
 
+- **[Learn Machine Learning in ONE Week! #ml #ai](https://www.youtube.com/watch?v=kPr0sXDSoYw)** — **Sajjaad Khader** · `Coding Vlogs` · Published 2027-01-01 02:00
+
+  Learn Machine Learning in ONE Week!
+
 - **[Thank You for an Amazing 2026! | MLH Year in Review](https://www.youtube.com/watch?v=9IZ8tR5Yz7Q)** — **Major League Hacking** · `Hackathons` · Published 2027-01-01 04:53
 
   That's a wrap on 2026! 💙.
