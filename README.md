@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2027-01-01
 
+- **[Thank You for an Amazing 2026! | MLH Year in Review](https://www.youtube.com/watch?v=9IZ8tR5Yz7Q)** — **Major League Hacking** · `Hackathons` · Published 2027-01-01 04:53
+
+  That's a wrap on 2026! 💙.
+
+- **[From my first web page to 2027 🚀 #shorts #coding #programming #python #css #smartphone](https://www.youtube.com/watch?v=AkxJsKTVp3c)** — **YouTube Shorts** · `Coding Vlogs` · Published 2027-01-01 04:30
+
+  From my first web page to 2027 🚀.
+
+- **[Check out the Product discovery template - link in bio 😎 #ad #atlassianpartner ⁨@Atlassian](https://www.youtube.com/watch?v=U4I2_XHRmDo)** — **Sajjaad Khader** · `Coding Vlogs` · Published 2027-01-01 04:15
+
+  Check out the Product discovery template - link in bio 😎 ⁨@Atlassian.
+
 - **[☕ A Day In The Life Of A University Student #viralshorts #dayinmylife #university](https://www.youtube.com/watch?v=ockB-B7KcPI)** — **YouTube Shorts** · `Day in the Life` · Published 2027-01-01 03:32
 
   ☕ A Day In The Life Of A University Student.
