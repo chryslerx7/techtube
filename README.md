@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2027-01-01
 
+- **[☕ A Day In The Life Of A University Student #viralshorts #dayinmylife #university](https://www.youtube.com/watch?v=ockB-B7KcPI)** — **YouTube Shorts** · `Day in the Life` · Published 2027-01-01 03:32
+
+  ☕ A Day In The Life Of A University Student.
+
+- **[Rebuild any website or app with Claude Code (free, open source) #shorts](https://www.youtube.com/watch?v=G0kkV5gJ7qs)** — **YouTube Shorts** · `Project Builds` · Published 2027-01-01 02:49
+
+  Rebuild any website or app with Claude Code (free, open source).
+
+- **[A Day in My Life as a UCLA Student (Midterm Season)](https://www.youtube.com/watch?v=IjDW61G-VnU)** — **Tyler Kastenholz** · `Day in the Life` · Published 2026-12-31 08:49
+
+  A realistic day in my life as a computer science student at UCLA during midterm season, 9 am to 3 am. I filmed this in October...
+
 - **[Day in the life of a data science student. #dayinthelife #vlog #mca #studymotivation #studyvlog](https://www.youtube.com/watch?v=fwvuta5LLtI)** — **YouTube Shorts** · `Day in the Life` · Published 2027-01-01 00:28
 
   Day in the life of a data science student.
