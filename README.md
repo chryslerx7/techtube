@@ -6,6 +6,20 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2027-01-01
+
+- **[Day in the life of a data science student. #dayinthelife #vlog #mca #studymotivation #studyvlog](https://www.youtube.com/watch?v=fwvuta5LLtI)** — **YouTube Shorts** · `Day in the Life` · Published 2027-01-01 00:28
+
+  Day in the life of a data science student.
+
+- **[I made a new thing](https://www.youtube.com/watch?v=5pQO2pXevQs)** — **Theo - t3.gg** · `Coding Vlogs` · Published 2026-12-31 23:55
+
+  I made an OS for Claude and Codex. Please don't install it on a computer you actually use.
+
+- **[Tooltips are now easier than ever](https://www.youtube.com/watch?v=BrKY6Zw6wKI)** — **Kevin Powell** · `Coding Vlogs` · Published 2026-12-31 22:00
+
+  popover="hint" lets popovers open without closing your other ones, which is perfect for tooltips, and interestfor shows them on hover. Add anchored container queries, and you can flip the arrow when the tooltip flips.
+
 ### 2026-12-31
 
 - **[What I'd Learn Instead of Coding in 2027](https://www.youtube.com/watch?v=8i130GzFW4U)** — **Sajjaad Khader** · `Coding Vlogs` · Published 2026-12-31 06:00
