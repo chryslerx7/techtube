@@ -8,6 +8,10 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2027-01-02
 
+- **[The Fastest Routes Into AI Engineering](https://www.youtube.com/watch?v=u51SwD1pxiM)** — **Tech With Tim** · `Coding Vlogs` · Published 2027-01-01 20:00
+
+  What's the fastest way into AI engineering? It depends on where you're starting, and you're probably not starting from zero.
+
 - **[The BIG AI Problem 😬 #ai](https://www.youtube.com/watch?v=-QYnaOxJidI)** — **Sajjaad Khader** · `Coding Vlogs` · Published 2027-01-02 04:45
 
   The BIG AI Problem 😬.
