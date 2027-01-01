@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2027-01-02
 
+- **[Games we coded then vs now… #coding](https://www.youtube.com/watch?v=9XZD8TBLCaU)** — **YouTube Shorts** · `Project Builds` · Published 2027-01-02 01:50
+
+  Games we coded then vs now…
+
+- **[5 Easy Coding Projects Every Beginner Should Build! 💻🚀 | NEXORA CODE #Shorts #web3 #learntocode](https://www.youtube.com/watch?v=GhETgf2CvBE)** — **YouTube Shorts** · `Coding Vlogs` · Published 2027-01-01 21:50
+
+  5 Easy Coding Projects Every Beginner Should Build! 💻🚀 \| NEXORA CODE.
+
+- **[Claude gave up. I didn't.](https://www.youtube.com/watch?v=y5oHwVreTn8)** — **Theo - t3.gg** · `Coding Vlogs` · Published 2026-12-30 05:42
+
+  I wanted to make T3 Code 80% faster but all my agents only got to 30% even with compromises, so I had to take it into my own hands and that included even reading actual code.
+
 - **[AI Built My Website. I've Never Written a Line of Code](https://www.youtube.com/watch?v=J_DIiXfDa1M)** — **YouTube Shorts** · `Project Builds` · Published 2027-01-02 01:16
 
   AI Built My Website. I've Never Written a Line of Code.
