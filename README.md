@@ -6,6 +6,20 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 **Categories:** Hackathons · CS / IT Student Life · Day in the Life · Coding Vlogs · Project Builds
 
+### 2027-01-02
+
+- **[AI Built My Website. I've Never Written a Line of Code](https://www.youtube.com/watch?v=J_DIiXfDa1M)** — **YouTube Shorts** · `Project Builds` · Published 2027-01-02 01:16
+
+  AI Built My Website. I've Never Written a Line of Code.
+
+- **[One Hour a Day. One Project a Week. That's How Developers Are Made. #coding #shorts](https://www.youtube.com/watch?v=6tlL7dldpV0)** — **YouTube Shorts** · `Coding Vlogs` · Published 2027-01-01 22:22
+
+  One Hour a Day. One Project a Week. That's How Developers Are Made.
+
+- **[Complete Data Structures & Algorithms + Aptitude for Tech Placements | DSA Nitro](https://www.youtube.com/watch?v=032dUsZJgk4)** — **CodeWithHarry** · `CS / IT Student Life` · Published 2027-01-01 19:42
+
+  (Complete C++ DSA + Aptitude + AI Placement Batch). ⏳ New Year Early-Bird Offer is LIVE till 7th January 2027!
+
 ### 2027-01-01
 
 - **[Learn Machine Learning in ONE Week! #ml #ai](https://www.youtube.com/watch?v=kPr0sXDSoYw)** — **Sajjaad Khader** · `Coding Vlogs` · Published 2027-01-01 02:00
