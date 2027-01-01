@@ -8,6 +8,18 @@ New videos are deduplicated by YouTube video ID, auto-detected as standard video
 
 ### 2027-01-02
 
+- **[The BIG AI Problem 😬 #ai](https://www.youtube.com/watch?v=-QYnaOxJidI)** — **Sajjaad Khader** · `Coding Vlogs` · Published 2027-01-02 04:45
+
+  The BIG AI Problem 😬.
+
+- **[How does a hackathon wake up? | The Room Wakes Up · B4SF](https://www.youtube.com/watch?v=NdE5W8vvVnE)** — **YouTube Shorts** · `Hackathons` · Published 2027-01-02 04:40
+
+  How does a hackathon wake up? \| The Room Wakes Up · B4SF.
+
+- **[\[GHW Beginners Week\] Technical Stream: Getting started with software development on the AI era](https://www.youtube.com/watch?v=9OiM6iWjoow)** — **Major League Hacking** · `Hackathons` · Published 2026-12-24 01:13
+
+  Spend a week hacking with the MLH community at GHW Beginners Week!
+
 - **[Games we coded then vs now… #coding](https://www.youtube.com/watch?v=9XZD8TBLCaU)** — **YouTube Shorts** · `Project Builds` · Published 2027-01-02 01:50
 
   Games we coded then vs now…

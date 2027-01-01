@@ -1,5 +1,43 @@
 [
   {
+    "videoId": "-QYnaOxJidI",
+    "title": "The BIG AI Problem 😬 #ai",
+    "channel": "Sajjaad Khader",
+    "publishedAt": "2027-01-01T20:45:28+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/-QYnaOxJidI/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=-QYnaOxJidI",
+    "summary": "The BIG AI Problem 😬.",
+    "category": "Coding Vlogs",
+    "type": "short",
+    "addedAt": "2027-01-01T21:40:34.948Z",
+    "channelId": "UC7zZ2-Q_oxbUaoMVL0z51wg"
+  },
+  {
+    "videoId": "NdE5W8vvVnE",
+    "title": "How does a hackathon wake up? | The Room Wakes Up · B4SF",
+    "channel": "YouTube Shorts",
+    "publishedAt": "2027-01-01T20:40:34.948Z",
+    "thumbnail": "https://i.ytimg.com/vi/NdE5W8vvVnE/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=NdE5W8vvVnE",
+    "summary": "How does a hackathon wake up? | The Room Wakes Up · B4SF.",
+    "category": "Hackathons",
+    "type": "short",
+    "addedAt": "2027-01-01T21:40:34.948Z"
+  },
+  {
+    "videoId": "9OiM6iWjoow",
+    "title": "[GHW Beginners Week] Technical Stream: Getting started with software development on the AI era",
+    "channel": "Major League Hacking",
+    "publishedAt": "2026-12-23T17:13:17+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/9OiM6iWjoow/hqdefault.jpg",
+    "url": "https://www.youtube.com/watch?v=9OiM6iWjoow",
+    "summary": "Spend a week hacking with the MLH community at GHW Beginners Week!",
+    "category": "Hackathons",
+    "type": "video",
+    "addedAt": "2027-01-01T21:40:34.948Z",
+    "channelId": "UCBYaqTVeO-oQW2AlmZVj-Fg"
+  },
+  {
     "videoId": "9XZD8TBLCaU",
     "title": "Games we coded then vs now… #coding",
     "channel": "YouTube Shorts",
